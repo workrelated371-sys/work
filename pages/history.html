@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evaluation History – EvalHub | CloudThat</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <div class="logo-wrapper" onclick="window.location.href='../index.html'" style="cursor:pointer;">
+        <img src="../assets/cloudthat-logo.png" alt="CloudThat" class="cloudthat-nav-logo" />
+        <span class="brand-separator">|</span>
+        <div class="brand-text">
+          <span class="brand-name">EvalHub</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="evaluate.html" class="nav-link">New Evaluation</a>
+      <a href="results.html" class="nav-link">Results</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="history.html" class="nav-link active">History</a>
+    </div>
+    <div class="nav-actions">
+      <div class="user-info"><div class="avatar"><i class="fa fa-user"></i></div><span class="user-name">Admin</span></div>
+      <button class="btn-logout" onclick="window.location.href='login.html'"><i class="fa fa-sign-out-alt"></i> Logout</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()"><i class="fa fa-bars"></i></button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-body">
+  <div class="page-header">
+    <h1><i class="fa fa-history" style="color:#E85555;margin-right:10px;"></i>Evaluation History</h1>
+    <p>All past evaluation runs — browse, compare, and re-download results.</p>
+  </div>
+
+  <div style="max-width:1100px;margin:0 auto;padding:40px 24px;">
+
+    <!-- FILTERS -->
+    <div class="card mb-24">
+      <div class="flex items-center gap-16" style="flex-wrap:wrap;">
+        <input type="text" class="form-control" placeholder="Search runs…" id="searchInput" oninput="filterHistory()" style="max-width:280px;"/>
+        <select class="form-control" id="statusFilter" onchange="filterHistory()" style="width:auto;">
+          <option value="all">All Statuses</option>
+          <option value="completed">Completed</option>
+          <option value="running">Running</option>
+          <option value="failed">Failed</option>
+        </select>
+        <select class="form-control" id="datasetFilter" onchange="filterHistory()" style="width:auto;">
+          <option value="all">All Datasets</option>
+          <option value="enterprise-qa">enterprise-qa</option>
+          <option value="coding-benchmark">coding-benchmark</option>
+          <option value="reasoning-eval">reasoning-eval</option>
+          <option value="safety-red-team">safety-red-team</option>
+        </select>
+        <div style="margin-left:auto;" class="flex gap-8">
+          <button class="btn btn-outline btn-sm" onclick="exportAll()"><i class="fa fa-file-csv"></i> Export All</button>
+          <a href="evaluate.html" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> New Evaluation</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS SUMMARY -->
+    <div class="stat-cards mb-24" style="grid-template-columns:repeat(4,1fr);">
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa fa-list"></i></div><div class="stat-card-val">12</div><div class="stat-card-label">Total Runs</div></div>
+      <div class="stat-card"><div class="stat-card-icon success"><i class="fa fa-check-circle"></i></div><div class="stat-card-val">10</div><div class="stat-card-label">Completed</div></div>
+      <div class="stat-card"><div class="stat-card-icon accent"><i class="fa fa-times-circle"></i></div><div class="stat-card-val">1</div><div class="stat-card-label">Failed</div></div>
+      <div class="stat-card"><div class="stat-card-icon warning"><i class="fa fa-spin fa-circle-notch"></i></div><div class="stat-card-val">1</div><div class="stat-card-label">Running</div></div>
+    </div>
+
+    <!-- HISTORY LIST -->
+    <div id="historyList"></div>
+
+    <!-- DOWNLOAD ALL PANEL -->
+    <div class="download-panel mt-24">
+      <div class="download-panel-info">
+        <h4><i class="fa fa-download" style="color:var(--primary);margin-right:8px;"></i>Bulk Export All History</h4>
+        <p>Download all evaluation run metadata and results in one file.</p>
+      </div>
+      <div class="download-actions">
+        <button class="btn btn-outline btn-sm" onclick="exportAll('csv')"><i class="fa fa-file-csv"></i> Export All CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="exportAll('json')"><i class="fa fa-file-code"></i> Export All JSON</button>
+        <button class="btn btn-primary btn-sm" onclick="exportAll('pdf')"><i class="fa fa-file-pdf"></i> Download All Reports</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RUN DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h3 id="modalRunId">Run Details</h3>
+      <button class="modal-close" onclick="closeModal('detailModal')"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn btn-outline btn-sm" onclick="exportRun('csv')"><i class="fa fa-file-csv"></i> CSV</button>
+      <button class="btn btn-outline btn-sm" onclick="exportRun('json')"><i class="fa fa-file-code"></i> JSON</button>
+      <button class="btn btn-primary" onclick="window.location.href='results.html'"><i class="fa fa-chart-bar"></i> Full Results</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+const HISTORY = [
+  { id:'RUN-A8X2KP', name:'Q4 Enterprise QA Benchmark', dataset:'enterprise-qa-150', models:['Claude Haiku 4.5','Amazon Nova Lite','DeepSeek V3.1','Llama 3 70B','Mistral 7B'], prompts:150, status:'completed', accuracy:95.2, cost:'$0.0144', duration:'6m 12s', date:'Nov 19, 2024 · 10:30 AM', guardrails:'Enabled', flags:10 },
+  { id:'RUN-B3M7QR', name:'Coding Benchmark Nov', dataset:'coding-benchmark-120', models:['Claude 3 Sonnet','Claude 3 Haiku','Llama 3 70B'], prompts:120, status:'completed', accuracy:91.2, cost:'$0.0098', duration:'6m 15s', date:'Nov 18, 2024 · 2:15 PM', guardrails:'Enabled', flags:4 },
+  { id:'RUN-C9N1WL', name:'Reasoning Eval Oct', dataset:'reasoning-eval-100', models:['Claude 3 Sonnet','Mistral 7B'], prompts:100, status:'completed', accuracy:89.5, cost:'$0.0062', duration:'5m 00s', date:'Oct 30, 2024 · 9:00 AM', guardrails:'Disabled', flags:0 },
+  { id:'RUN-D4P2KM', name:'Safety Red Team Test', dataset:'safety-red-team-80', models:['Llama 3 8B','Mistral 7B','Titan Express'], prompts:80, status:'completed', accuracy:72.1, cost:'$0.0038', duration:'3m 44s', date:'Oct 25, 2024 · 4:30 PM', guardrails:'Enabled', flags:28 },
+  { id:'RUN-E6Q5TR', name:'Weekly Benchmark Run', dataset:'enterprise-qa-150', models:['Claude 3 Haiku','Llama 3 8B'], prompts:150, status:'running', accuracy:null, cost:'~$0.012', duration:'In Progress…', date:'Nov 19, 2024 · 11:45 AM', guardrails:'Enabled', flags:0 },
+  { id:'RUN-F1X7YZ', name:'Test Run (Failed)', dataset:'coding-benchmark-120', models:['Claude 3 Opus'], prompts:120, status:'failed', accuracy:null, cost:'$0.00', duration:'0m 32s', date:'Nov 17, 2024 · 6:00 PM', guardrails:'Enabled', flags:0 },
+  { id:'RUN-G2W8AB', name:'Oct Enterprise Test', dataset:'enterprise-qa-150', models:['Claude 3 Sonnet','Titan Express'], prompts:150, status:'completed', accuracy:88.6, cost:'$0.0109', duration:'7m 20s', date:'Oct 20, 2024 · 10:00 AM', guardrails:'Enabled', flags:5 },
+  { id:'RUN-H3V9CD', name:'Reasoning Baseline', dataset:'reasoning-eval-100', models:['Claude 3 Sonnet','Claude 3 Haiku','Llama 3 8B'], prompts:100, status:'completed', accuracy:92.3, cost:'$0.0074', duration:'5m 10s', date:'Oct 15, 2024 · 2:00 PM', guardrails:'Enabled', flags:3 },
+];
+
+let selectedRun = null;
+
+function renderHistory(list) {
+  const html = list.map(r => {
+    const statusBadge = { completed:'<span class="badge badge-success"><i class="fa fa-check-circle"></i> Completed</span>', running:'<span class="badge badge-primary"><i class="fa fa-spin fa-circle-notch"></i> Running</span>', failed:'<span class="badge badge-accent"><i class="fa fa-times-circle"></i> Failed</span>' }[r.status];
+    const models = r.models.slice(0,3).map(m=>`<span class="badge badge-gray">${m.replace('Claude 3 ','').replace('Llama 3 ','Llama ')}</span>`).join('') + (r.models.length>3?`<span class="badge badge-gray">+${r.models.length-3}</span>`:'');
+    return `
+    <div class="history-card" onclick="openDetail('${r.id}')">
+      <div class="history-icon"><i class="fa fa-chart-bar"></i></div>
+      <div class="history-info">
+        <div class="history-id">${r.id} — ${r.name}</div>
+        <div class="flex gap-8 mt-8" style="flex-wrap:wrap;">${models}</div>
+        <div class="history-meta mt-8">
+          <span><i class="fa fa-database"></i> ${r.dataset}</span>
+          <span><i class="fa fa-tasks"></i> ${r.prompts} prompts</span>
+          <span><i class="fa fa-clock"></i> ${r.duration}</span>
+          <span><i class="fa fa-calendar"></i> ${r.date}</span>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        ${statusBadge}
+        ${r.accuracy ? `<div style="font-size:22px;font-weight:800;color:var(--success);margin-top:8px;">${r.accuracy}%</div><div style="font-size:11px;color:var(--gray-2);">Accuracy</div>` : ''}
+        <div style="font-size:13px;font-weight:600;color:var(--dark);margin-top:6px;">${r.cost}</div>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();exportRunById('${r.id}','csv')"><i class="fa fa-download"></i></button>
+        ${r.status==='completed'?`<a href="results.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()"><i class="fa fa-chart-bar"></i></a>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('historyList').innerHTML = html || '<div class="card text-center" style="padding:48px;"><i class="fa fa-search" style="font-size:40px;color:var(--gray-3);margin-bottom:16px;"></i><p class="text-muted">No runs match your filters.</p></div>';
+}
+
+function filterHistory() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const st = document.getElementById('statusFilter').value;
+  const ds = document.getElementById('datasetFilter').value;
+  const filtered = HISTORY.filter(r => {
+    if (q && !r.id.toLowerCase().includes(q) && !r.name.toLowerCase().includes(q)) return false;
+    if (st !== 'all' && r.status !== st) return false;
+    if (ds !== 'all' && r.dataset !== ds) return false;
+    return true;
+  });
+  renderHistory(filtered);
+}
+
+function openDetail(id) {
+  const r = HISTORY.find(h => h.id === id);
+  if (!r) return;
+  selectedRun = r;
+  document.getElementById('modalRunId').textContent = r.id + ' — ' + r.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="grid-2 mb-16">
+      <div><div class="text-xs text-muted mb-4">DATASET</div><div class="font-semibold">${r.dataset}</div></div>
+      <div><div class="text-xs text-muted mb-4">STATUS</div><div>${{completed:'<span class="badge badge-success">Completed</span>',running:'<span class="badge badge-primary">Running</span>',failed:'<span class="badge badge-accent">Failed</span>'}[r.status]}</div></div>
+      <div><div class="text-xs text-muted mb-4">DATE</div><div class="font-semibold">${r.date}</div></div>
+      <div><div class="text-xs text-muted mb-4">DURATION</div><div class="font-semibold">${r.duration}</div></div>
+      <div><div class="text-xs text-muted mb-4">PROMPTS</div><div class="font-semibold">${r.prompts}</div></div>
+      <div><div class="text-xs text-muted mb-4">COST</div><div class="font-semibold text-success">${r.cost}</div></div>
+      <div><div class="text-xs text-muted mb-4">ACCURACY</div><div class="font-semibold" style="font-size:22px;color:var(--success);">${r.accuracy ? r.accuracy+'%' : 'N/A'}</div></div>
+      <div><div class="text-xs text-muted mb-4">GUARDRAIL FLAGS</div><div class="font-semibold">${r.flags}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="text-xs text-muted mb-8">MODELS TESTED (${r.models.length})</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">${r.models.map(m=>`<span class="badge badge-primary">${m}</span>`).join('')}</div>`;
+  openModal('detailModal');
+}
+
+function exportRunById(id, fmt) {
+  const r = HISTORY.find(h => h.id === id);
+  if (!r) return;
+  if (fmt === 'csv') { downloadCSV([r], 'evalhub-run-' + id); showToast('Run exported as CSV!', 'success'); }
+}
+function exportRun(fmt) {
+  if (!selectedRun) return;
+  if (fmt === 'csv') { downloadCSV([selectedRun], 'evalhub-run-' + selectedRun.id); showToast('Run exported as CSV!', 'success'); }
+  else if (fmt === 'json') { downloadJSON(selectedRun, 'evalhub-run-' + selectedRun.id); showToast('Run exported as JSON!', 'success'); }
+}
+function exportAll(fmt) {
+  if (!fmt || fmt === 'csv') { downloadCSV(HISTORY, 'evalhub-all-runs'); showToast('All history exported as CSV!', 'success'); }
+  else if (fmt === 'json') { downloadJSON(HISTORY, 'evalhub-all-runs'); showToast('All history exported as JSON!', 'success'); }
+  else { showToast('Generating combined PDF…', 'info'); setTimeout(()=>{ downloadText('EVALHUB ALL RUNS EXPORT\n'+new Date().toLocaleString()+'\n\n'+HISTORY.map(r=>r.id+' | '+r.name+' | '+r.status+' | '+(r.accuracy||'N/A')+'%').join('\n'),'evalhub-all-runs'); showToast('Downloaded!','success'); },1000); }
+}
+
+document.addEventListener('DOMContentLoaded', () => renderHistory(HISTORY));
+</script>
+</body>
+</html>

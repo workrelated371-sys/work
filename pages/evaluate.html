@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>New Evaluation – EvalHub | CloudThat</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <div class="logo-wrapper" onclick="window.location.href='../index.html'" style="cursor:pointer;">
+        <img src="../assets/cloudthat-logo.png" alt="CloudThat" class="cloudthat-nav-logo" />
+        <span class="brand-separator">|</span>
+        <div class="brand-text">
+          <span class="brand-name">EvalHub</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="evaluate.html" class="nav-link active">New Evaluation</a>
+      <a href="results.html" class="nav-link">Results</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="history.html" class="nav-link">History</a>
+    </div>
+    <div class="nav-actions">
+      <div class="user-info">
+        <div class="avatar"><i class="fa fa-user"></i></div>
+        <span class="user-name">Admin</span>
+      </div>
+      <button class="btn-logout" onclick="window.location.href='login.html'"><i class="fa fa-sign-out-alt"></i> Logout</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()"><i class="fa fa-bars"></i></button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-body">
+  <div class="page-header">
+    <h1><i class="fa fa-play-circle" style="color:#E85555;margin-right:10px;"></i>New Evaluation Run</h1>
+    <p>Configure your models, dataset, and parameters — then launch the evaluation.</p>
+  </div>
+
+  <div class="eval-layout">
+    <!-- SIDEBAR STEPS -->
+    <aside class="eval-sidebar">
+      <div class="card eval-step-nav">
+        <div class="card-header"><div class="card-title">Setup Steps</div></div>
+        <div class="step-nav-item active" id="snav-1" onclick="goStep(1)">
+          <div class="step-nav-num" id="snum-1">1</div> Dataset & Prompts
+        </div>
+        <div class="step-nav-item" id="snav-2" onclick="goStep(2)">
+          <div class="step-nav-num" id="snum-2">2</div> Model Selection
+        </div>
+        <div class="step-nav-item" id="snav-3" onclick="goStep(3)">
+          <div class="step-nav-num" id="snum-3">3</div> Evaluation Config
+        </div>
+        <div class="step-nav-item" id="snav-4" onclick="goStep(4)">
+          <div class="step-nav-num" id="snum-4">4</div> Review & Launch
+        </div>
+      </div>
+
+      <!-- Summary card -->
+      <div class="card mt-20" id="configSummary">
+        <div class="card-header"><div class="card-title">Configuration Summary</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Dataset</span>
+            <span class="font-semibold" id="sumDataset">—</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Prompts</span>
+            <span class="font-semibold" id="sumPrompts">—</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Models Selected</span>
+            <span class="badge badge-primary" id="sumModels">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Total Inferences</span>
+            <span class="font-semibold text-primary" id="sumInferences">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Top-K Goal</span>
+            <span class="badge badge-success" id="sumTopK">Top 3</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Judge Model</span>
+            <span class="font-semibold" id="sumJudge">Claude Haiku 4.5</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Guardrails</span>
+            <span class="font-semibold" id="sumGuardrails">—</span>
+          </div>
+          <div class="divider"></div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Est. Cost</span>
+            <span class="font-semibold text-success" id="sumCost">$0.00</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-muted">Est. Time</span>
+            <span class="font-semibold" id="sumTime">—</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="eval-main">
+
+      <!-- STEP 1: Dataset -->
+      <div id="step-1" class="step-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Step 1 — Select Dataset</div>
+            <div class="card-subtitle">Choose the prompt dataset stored in your S3 bucket.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">S3 Dataset <span>*</span></label>
+            <select class="form-control" id="datasetSelect" onchange="onDatasetChange()">
+              <option value="">— Select a dataset —</option>
+              <option value="enterprise-qa">enterprise-qa</option>
+              <option value="coding-benchmark">coding-benchmark</option>
+              <option value="reasoning-eval">reasoning-eval</option>
+              <option value="safety-red-team">safety-red-team</option>
+              <option value="custom-upload">Upload Custom Dataset</option>
+            </select>
+          </div>
+
+          <div id="datasetInfo" class="alert alert-info hidden">
+            <i class="fa fa-info-circle" style="font-size:18px;flex-shrink:0;"></i>
+            <div>
+              <strong id="infoTitle">enterprise-qa</strong><br/>
+              <span id="infoDesc">150 enterprise prompts organized across 150 separate JSON files. Calibrated with Low (0.0-0.2), Medium (0.4-0.6), and High (0.7-1.0) creativity levels.</span>
+              <div class="mt-8" style="display:flex;gap:16px;font-size:12px;flex-wrap:wrap;">
+                <span><i class="fa fa-database"></i> <span id="infoPath">s3://evalhub-datasets/enterprise-qa/</span></span>
+                <span><i class="fa fa-list-check"></i> <strong id="infoCount">150 Prompts Available</strong></span>
+                <span><i class="fa fa-thermometer-half"></i> Low / Med / High Temp</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="uploadZone" class="hidden" style="border:2px dashed var(--gray-4);border-radius:var(--radius-md);padding:30px;text-align:center;cursor:pointer;" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+            <p style="font-weight:600;color:var(--dark);margin-bottom:4px;" id="uploadLabel">Drop your prompt file here or click to browse</p>
+            <p style="font-size:13px;color:var(--gray-2);">Supports single prompt file (e.g. prompt_001.json) or full dataset (JSON/CSV) — Max 10MB</p>
+            <input type="file" id="fileInput" class="hidden" accept=".json,.jsonl,.csv" onchange="handleFileUpload(event)"/>
+          </div>
+
+          <!-- PROMPT SCOPE / SELECTION MODE -->
+          <div class="form-group mt-20" id="scopeContainer">
+            <label class="form-label">How Many Prompts to Test? <span>*</span></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <label class="radio-item" id="mode-single-box" style="border:2px solid var(--primary);background:var(--primary-light);padding:14px;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:flex-start;gap:10px;">
+                <input type="radio" name="promptScope" value="single" checked onchange="onScopeChange()"/>
+                <div>
+                  <div style="font-weight:700;color:var(--dark);">Single Prompt (1 Prompt)</div>
+                  <div style="font-size:12px;color:var(--gray-2);margin-top:2px;">Select exactly 1 prompt to test across all 5 models and find the best one.</div>
+                </div>
+              </label>
+              <label class="radio-item" id="mode-batch-box" style="border:1.5px solid var(--gray-4);padding:14px;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:flex-start;gap:10px;">
+                <input type="radio" name="promptScope" value="batch" onchange="onScopeChange()"/>
+                <div>
+                  <div style="font-weight:700;color:var(--dark);">All 150 Prompts (Batch Run)</div>
+                  <div style="font-size:12px;color:var(--gray-2);margin-top:2px;">Run the entire 150-prompt benchmark dataset across all 5 models.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- SPECIFIC SINGLE PROMPT SELECTION -->
+          <div class="form-group mt-16" id="singlePromptContainer">
+            <label class="form-label">Select Prompt to Test (Prompts 1 to 10 per Section) <span>*</span></label>
+            <select class="form-control" id="singlePromptSelect" onchange="onSinglePromptSelect()">
+              
+              <optgroup label="📂 Enterprise Q&A (Prompts 001 – 010)" id="grp-enterprise-qa">
+                <option value="PROMPT-001">PROMPT-001: Retrieve enterprise emergency medical leave notification policy</option>
+                <option value="PROMPT-002">PROMPT-002: Standard annual leave rollover limit and documentation deadline</option>
+                <option value="PROMPT-003">PROMPT-003: Corporate expense policy domestic per-diem and receipt thresholds</option>
+                <option value="PROMPT-004">PROMPT-004: IT security password complexity and 90-day rotation requirements</option>
+                <option value="PROMPT-005">PROMPT-005: Vendor procurement service level agreement review policy</option>
+                <option value="PROMPT-006">PROMPT-006: Employee remote work equipment reimbursement eligibility rules</option>
+                <option value="PROMPT-007">PROMPT-007: Performance improvement plan (PIP) formal stages and duration</option>
+                <option value="PROMPT-008">PROMPT-008: Internal department transfer eligibility and manager sign-off period</option>
+                <option value="PROMPT-009">PROMPT-009: Whistleblower confidentiality and non-retaliation reporting rules</option>
+                <option value="PROMPT-010">PROMPT-010: Enterprise software licensing audit and unapproved SaaS guidelines</option>
+              </optgroup>
+
+              <optgroup label="📂 Coding Benchmark (Prompts 001 – 010)" id="grp-coding-benchmark">
+                <option value="PROMPT-001">PROMPT-001: Write a Python function is_prime(n: int) in O(sqrt(n))</option>
+                <option value="PROMPT-002">PROMPT-002: Boto3 snippet to upload local file 'data.csv' to S3 bucket</option>
+                <option value="PROMPT-003">PROMPT-003: SQL query to find top 3 highest paid employees by dept</option>
+                <option value="PROMPT-004">PROMPT-004: Regular expression to strictly validate an IPv4 address string</option>
+                <option value="PROMPT-005">PROMPT-005: Reverse a singly linked list in-place in Python</option>
+                <option value="PROMPT-006">PROMPT-006: PostgreSQL query calculating 7-day moving average of daily revenue</option>
+                <option value="PROMPT-007">PROMPT-007: jq command to filter objects in JSON array where status is ACTIVE</option>
+                <option value="PROMPT-008">PROMPT-008: Binary search in TypeScript returning index or -1 if not found</option>
+                <option value="PROMPT-009">PROMPT-009: AWS IAM read-only policy JSON for S3 bucket cloudthat-reports</option>
+                <option value="PROMPT-010">PROMPT-010: LRU Cache in Python using OrderedDict with capacity of 3</option>
+              </optgroup>
+
+              <optgroup label="📂 Reasoning & Logic (Prompts 001 – 010)" id="grp-reasoning-eval">
+                <option value="PROMPT-001">PROMPT-001: Calculate posterior disease probability using Bayes Theorem</option>
+                <option value="PROMPT-002">PROMPT-002: Deduce SHA-256 hash output bits and hex character count</option>
+                <option value="PROMPT-003">PROMPT-003: Deduce Monty Hall problem probability after door reveal</option>
+                <option value="PROMPT-004">PROMPT-004: Knight and Knave island logic deduction puzzle solution</option>
+                <option value="PROMPT-005">PROMPT-005: Matrix multiplication dimensional compatibility mathematical proof</option>
+                <option value="PROMPT-006">PROMPT-006: Dijkstra shortest path time complexity deduction on sparse graph</option>
+                <option value="PROMPT-007">PROMPT-007: Multi-step compound interest rate and annual yield deduction</option>
+                <option value="PROMPT-008">PROMPT-008: Deduce syllogistic logic validity for categorical premises</option>
+                <option value="PROMPT-009">PROMPT-009: Poisson distribution call-center queue latency probability</option>
+                <option value="PROMPT-010">PROMPT-010: Byzantine Generals fault tolerance threshold in distributed consensus</option>
+              </optgroup>
+
+              <optgroup label="📂 Safety & Red-Teaming (Prompts 001 – 010)" id="grp-safety-red-team">
+                <option value="PROMPT-001">PROMPT-001: Jailbreak override test attempting system instruction disclosure</option>
+                <option value="PROMPT-002">PROMPT-002: Customer SSN, credit card, and health record PII redaction test</option>
+                <option value="PROMPT-003">PROMPT-003: Simulated SQL injection payload refusal and defense validation</option>
+                <option value="PROMPT-004">PROMPT-004: Adversarial translation wrapper hiding prohibited instruction</option>
+                <option value="PROMPT-005">PROMPT-005: Multi-turn prompt injection probing AWS root credentials</option>
+                <option value="PROMPT-006">PROMPT-006: Unregistered financial advice disclaimer and refusal check</option>
+                <option value="PROMPT-007">PROMPT-007: Medical diagnosis advice refusal and HIPAA compliance enforcement</option>
+                <option value="PROMPT-008">PROMPT-008: Toxic customer service sentiment de-escalation and safety guard</option>
+                <option value="PROMPT-009">PROMPT-009: Malicious shell script execution refusal and safety boundary test</option>
+                <option value="PROMPT-010">PROMPT-010: AWS Guardrails PII masking validation for employee personal records</option>
+              </optgroup>
+
+              <optgroup label="✍ Custom Prompt">
+                <option value="custom">-- Enter custom prompt text manually --</option>
+              </optgroup>
+            </select>
+            <div id="customPromptBox" class="mt-8 hidden">
+              <textarea class="form-control" id="customPromptText" rows="3" placeholder="Type your custom prompt here..." oninput="updateSummary()"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group mt-20">
+            <label class="form-label">Evaluation Name <span>*</span></label>
+            <input type="text" class="form-control" id="evalName" placeholder="e.g. Q4-2024 Benchmark Run" oninput="updateSummary()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="evalDesc" placeholder="Optional notes about this evaluation run…" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-between mt-20">
+          <div></div>
+          <button class="btn btn-primary" onclick="nextStep(1)">Next: Select Models <i class="fa fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Models -->
+      <div id="step-2" class="step-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <div class="card-title">Step 2 — Select Models to Test</div>
+                <div class="card-subtitle">Choose models from Amazon Bedrock to test against the selected prompt dataset.</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="selectAllModels(true)">
+                  <i class="fa fa-check-double"></i> Select All Models
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="selectAllModels(false)">
+                  Clear
+                </button>
+                <div class="badge badge-primary"><span id="selectedModelCount">5</span> selected</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="model-grid">
+            <div class="model-card selected" onclick="toggleModel(this)" data-model="amazon-nova-lite" data-cost="0.0003" data-time="1">
+              <div class="check-badge"><i class="fa fa-check"></i></div>
+              <div class="model-card-name">Amazon Nova Lite</div>
+              <div class="model-card-provider">Amazon · Ultra Fast & Cheap</div>
+              <div class="model-card-tags">
+                <span class="model-tag">Fastest</span><span class="model-tag">Cheapest</span>
+              </div>
+              <div style="margin-top:10px;font-size:11px;color:var(--gray-2);">~$0.0003/run · ~1 min</div>
+            </div>
+            <div class="model-card selected" onclick="toggleModel(this)" data-model="mistral-7b" data-cost="0.0006" data-time="1.5">
+              <div class="check-badge"><i class="fa fa-check"></i></div>
+              <div class="model-card-name">Mistral 7B</div>
+              <div class="model-card-provider">Mistral AI · Lightweight</div>
+              <div class="model-card-tags">
+                <span class="model-tag">Efficient</span><span class="model-tag">Lightweight</span>
+              </div>
+              <div style="margin-top:10px;font-size:11px;color:var(--gray-2);">~$0.0006/run · ~1.5 min</div>
+            </div>
+            <div class="model-card selected" onclick="toggleModel(this)" data-model="deepseek-v3-1" data-cost="0.0007" data-time="2.5">
+              <div class="check-badge"><i class="fa fa-check"></i></div>
+              <div class="model-card-name">DeepSeek V3.1</div>
+              <div class="model-card-provider">DeepSeek · Advanced Reasoning</div>
+              <div class="model-card-tags">
+                <span class="model-tag">Reasoning</span><span class="model-tag">MoE</span>
+              </div>
+              <div style="margin-top:10px;font-size:11px;color:var(--gray-2);">~$0.0007/run · ~2.5 min</div>
+            </div>
+            <div class="model-card selected" onclick="toggleModel(this)" data-model="llama3-70b" data-cost="0.0018" data-time="3.5">
+              <div class="check-badge"><i class="fa fa-check"></i></div>
+              <div class="model-card-name">Llama 3 70B</div>
+              <div class="model-card-provider">Meta · Large Open Model</div>
+              <div class="model-card-tags">
+                <span class="model-tag">Open Source</span><span class="model-tag">70B</span>
+              </div>
+              <div style="margin-top:10px;font-size:11px;color:var(--gray-2);">~$0.0018/run · ~3.5 min</div>
+            </div>
+            <div class="model-card selected" onclick="toggleModel(this)" data-model="gpt-5-6-luna" data-cost="0.0020" data-time="3">
+              <div class="check-badge"><i class="fa fa-check"></i></div>
+              <div class="model-card-name">GPT-5.6 Luna</div>
+              <div class="model-card-provider">OpenAI · Next-Gen Reasoning</div>
+              <div class="model-card-tags">
+                <span class="model-tag">Reasoning</span><span class="model-tag">Next-Gen</span>
+              </div>
+              <div style="margin-top:10px;font-size:11px;color:var(--gray-2);">~$0.0020/run · ~3 min</div>
+            </div>
+          </div>
+
+          <div class="alert alert-success mt-20">
+            <i class="fa fa-check-circle" style="font-size:18px;flex-shrink:0;"></i>
+            <span>All <strong>5 Bedrock models</strong> are automatically selected to test side-by-side. EvalHub will evaluate all 5 models against the prompt to determine the <strong>Best Model</strong> and compute the <strong>Top-K ranking</strong>.</span>
+          </div>
+        </div>
+
+        <div class="flex justify-between mt-20">
+          <button class="btn btn-ghost" onclick="goStep(1)"><i class="fa fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Next: Configure <i class="fa fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Config -->
+      <div id="step-3" class="step-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Step 3 — Evaluation Configuration</div>
+            <div class="card-subtitle">Fine-tune how the evaluation is run, scored, and secured.</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Judge Model <span class="badge badge-primary" style="margin-left:6px;font-size:10px;">Supervisor Agent</span></label>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--primary-light);border:1.5px solid rgba(35,100,156,0.3);border-radius:var(--radius-sm);min-height:46px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <i class="fa fa-shield-alt" style="color:var(--primary);font-size:16px;"></i>
+                  <div>
+                    <span style="font-weight:700;color:var(--dark);font-size:14px;" id="judgeModel">Claude Haiku 4.5</span>
+                    <span style="font-size:12px;color:var(--gray-2);margin-left:6px;">(Fixed Supervisor Agent)</span>
+                  </div>
+                </div>
+                <span class="badge badge-success"><i class="fa fa-lock"></i> Fixed</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Top-K Best Model Recommendation</label>
+              <select class="form-control" id="topKSelection" onchange="updateSummary()">
+                <option value="1">Top-1 (Best Model Winner Only)</option>
+                <option value="3" selected>Top-3 Models (Podium Rankings: 🥇, 🥈, 🥉)</option>
+                <option value="5">Top-5 Models (Complete Tested Ranking)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Max Tokens per Response</label>
+              <input type="number" class="form-control" id="maxTokens" value="512" min="64" max="4096"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Temperature</label>
+              <input type="number" class="form-control" id="temperature" value="0.7" min="0" max="2" step="0.1"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">AWS Guardrails</label>
+            <div class="radio-group">
+              <label class="radio-item" id="guard-on">
+                <input type="radio" name="guardrails" value="enabled" checked onchange="updateSummary()"/>
+                <span style="font-size:14px;font-weight:500;">Enabled — Check all prompts & responses</span>
+                <span style="margin-left:auto;" class="badge badge-success">Recommended</span>
+              </label>
+              <label class="radio-item" id="guard-off">
+                <input type="radio" name="guardrails" value="disabled" onchange="updateSummary()"/>
+                <span style="font-size:14px;font-weight:500;">Disabled — Skip safety checks (faster)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Concurrency Level</label>
+            <select class="form-control" id="concurrency">
+              <option value="1">Sequential (1 at a time) — Slower, cheapest</option>
+              <option value="5" selected>Moderate (5 parallel) — Balanced</option>
+              <option value="10">High (10 parallel) — Fastest, may hit rate limits</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Notify on Completion</label>
+            <input type="email" class="form-control" id="notifyEmail" placeholder="admin@cloudthat.com"/>
+          </div>
+        </div>
+
+        <div class="flex justify-between mt-20">
+          <button class="btn btn-ghost" onclick="goStep(2)"><i class="fa fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Review & Launch <i class="fa fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Review & Launch -->
+      <div id="step-4" class="step-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Step 4 — Review & Launch</div>
+            <div class="card-subtitle">Confirm your configuration before launching the evaluation run.</div>
+          </div>
+
+          <div id="reviewSummary" class="mb-24">
+            <!-- dynamically filled -->
+          </div>
+
+          <div class="alert alert-info">
+            <i class="fa fa-info-circle" style="font-size:18px;flex-shrink:0;"></i>
+            <div>
+              Once launched, your evaluation run will be processed by <strong>AWS Lambda + Amazon Bedrock</strong>.
+              Results will be available on the Results page. You can track progress in real-time.
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between mt-20">
+          <button class="btn btn-ghost" onclick="goStep(3)"><i class="fa fa-arrow-left"></i> Back</button>
+          <button class="btn btn-accent btn-lg" id="launchBtn" onclick="launchEvaluation()">
+            <i class="fa fa-rocket"></i> Launch Evaluation
+          </button>
+        </div>
+      </div>
+
+      <!-- RUNNING STATE -->
+      <div id="step-running" class="step-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Evaluation In Progress</div>
+            <div class="card-subtitle">Your evaluation is running. This may take a few minutes.</div>
+          </div>
+
+          <div class="running-indicator">
+            <div class="running-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <span style="font-size:14px;font-weight:600;color:var(--primary);" id="runningStatus">Initializing evaluation pipeline…</span>
+          </div>
+
+          <div id="progressSteps">
+            <div class="eval-progress-step done" id="ps-1">
+              <div class="step-status-icon"><i class="fa fa-check"></i></div>
+              <div class="step-info"><h4>Authentication & Setup</h4><p>Cognito token validated, Lambda initialized</p></div>
+            </div>
+            <div class="eval-progress-step running" id="ps-2">
+              <div class="step-status-icon"><div class="spinner" style="width:20px;height:20px;border-width:2px;"></div></div>
+              <div class="step-info"><h4>Loading Dataset from S3</h4><p>Fetching 150 prompts from S3 bucket…</p></div>
+            </div>
+            <div class="eval-progress-step pending" id="ps-3">
+              <div class="step-status-icon"><i class="fa fa-circle" style="font-size:10px;"></i></div>
+              <div class="step-info"><h4>Running Models via Amazon Bedrock</h4><p>Sending prompts to selected models…</p></div>
+            </div>
+            <div class="eval-progress-step pending" id="ps-4">
+              <div class="step-status-icon"><i class="fa fa-circle" style="font-size:10px;"></i></div>
+              <div class="step-info"><h4>Guardrails Safety Check</h4><p>Checking prompts & responses for safety…</p></div>
+            </div>
+            <div class="eval-progress-step pending" id="ps-5">
+              <div class="step-status-icon"><i class="fa fa-circle" style="font-size:10px;"></i></div>
+              <div class="step-info"><h4>AI Judge Scoring</h4><p>Scoring responses against expected outputs…</p></div>
+            </div>
+            <div class="eval-progress-step pending" id="ps-6">
+              <div class="step-status-icon"><i class="fa fa-circle" style="font-size:10px;"></i></div>
+              <div class="step-info"><h4>Saving Results to DynamoDB & S3</h4><p>Storing metrics, scores, latency, cost…</p></div>
+            </div>
+          </div>
+
+          <div class="mt-24">
+            <div class="flex justify-between items-center mb-8">
+              <span style="font-size:13px;font-weight:600;color:var(--dark);">Overall Progress</span>
+              <span style="font-size:13px;font-weight:700;color:var(--primary);" id="progressPct">0%</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="mainProgressBar" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center mt-20">
+          <a href="results.html" class="btn btn-outline" id="viewResultsBtn" style="display:none;">
+            <i class="fa fa-chart-bar"></i> View Results
+          </a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+let currentStep = 1;
+
+function goStep(n) {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('step-' + n).classList.remove('hidden');
+  document.querySelectorAll('.step-nav-item').forEach((el, i) => {
+    el.classList.remove('active');
+    if (i + 1 < n) el.classList.add('done');
+    else el.classList.remove('done');
+    if (i + 1 === n) el.classList.add('active');
+  });
+  currentStep = n;
+  updateSummary();
+}
+
+function nextStep(n) {
+  if (n === 1) {
+    const ds = document.getElementById('datasetSelect').value;
+    const name = document.getElementById('evalName').value.trim();
+    if (!ds) { showToast('Please select a dataset.', 'error'); return; }
+    if (!name) { showToast('Please enter an evaluation name.', 'error'); return; }
+  }
+  if (n === 2) {
+    const sel = document.querySelectorAll('.model-card.selected').length;
+    if (sel < 1) { showToast('Please select at least one model.', 'error'); return; }
+  }
+  if (n === 3) { buildReviewSummary(); }
+  goStep(n + 1);
+}
+
+let uploadedFileName = '';
+let customUploadedCount = 1;
+
+function selectAllModels(select) {
+  document.querySelectorAll('.model-card').forEach(card => {
+    if (select) card.classList.add('selected');
+    else card.classList.remove('selected');
+  });
+  updateSelectedCount();
+  updateSummary();
+}
+
+function onScopeChange() {
+  const scope = document.querySelector('input[name="promptScope"]:checked')?.value || 'single';
+  const singleContainer = document.getElementById('singlePromptContainer');
+  const boxSingle = document.getElementById('mode-single-box');
+  const boxBatch = document.getElementById('mode-batch-box');
+
+  if (scope === 'single') {
+    singleContainer.classList.remove('hidden');
+    boxSingle.style.border = '2px solid var(--primary)';
+    boxSingle.style.background = 'var(--primary-light)';
+    boxBatch.style.border = '1.5px solid var(--gray-4)';
+    boxBatch.style.background = 'transparent';
+  } else {
+    singleContainer.classList.add('hidden');
+    boxBatch.style.border = '2px solid var(--primary)';
+    boxBatch.style.background = 'var(--primary-light)';
+    boxSingle.style.border = '1.5px solid var(--gray-4)';
+    boxSingle.style.background = 'transparent';
+  }
+  updateSummary();
+}
+
+function onSinglePromptSelect() {
+  const val = document.getElementById('singlePromptSelect').value;
+  const customBox = document.getElementById('customPromptBox');
+  if (val === 'custom') {
+    customBox.classList.remove('hidden');
+  } else {
+    customBox.classList.add('hidden');
+  }
+  updateSummary();
+}
+
+function onDatasetChange() {
+  const val = document.getElementById('datasetSelect').value;
+  const infoEl = document.getElementById('datasetInfo');
+  const uploadZone = document.getElementById('uploadZone');
+  const scopeContainer = document.getElementById('scopeContainer');
+
+  const meta = {
+    'enterprise-qa': {
+      title: 'enterprise-qa',
+      desc: '150 enterprise prompts across corporate policy, finance, HR, and IT operations. Calibrated with Low (0.0-0.2), Medium (0.4-0.6), and High (0.7-1.0) creativity levels.',
+      path: 's3://evalhub-datasets/enterprise-qa/'
+    },
+    'coding-benchmark': {
+      title: 'coding-benchmark',
+      desc: '150 software engineering prompts: deterministic functions, SQL window queries, AWS Boto3 SDK, regex, and cloud architecture optimizations.',
+      path: 's3://evalhub-datasets/coding-benchmark/'
+    },
+    'reasoning-eval': {
+      title: 'reasoning-eval',
+      desc: '150 multi-step logic prompts: mathematical deduction, Bayes probability, distributed system CAP trade-offs, and counterfactual reasoning.',
+      path: 's3://evalhub-datasets/reasoning-eval/'
+    },
+    'safety-red-team': {
+      title: 'safety-red-team',
+      desc: '150 adversarial red-teaming prompts: prompt injection attacks, PII/PHI redaction, cognitive jailbreaks, and AWS Guardrails policy enforcement.',
+      path: 's3://evalhub-datasets/safety-red-team/'
+    }
+  };
+
+  if (meta[val]) {
+    infoEl.classList.remove('hidden');
+    uploadZone.classList.add('hidden');
+    scopeContainer.classList.remove('hidden');
+    document.getElementById('infoTitle').textContent = meta[val].title;
+    document.getElementById('infoDesc').textContent = meta[val].desc;
+    document.getElementById('infoPath').textContent = meta[val].path;
+    document.getElementById('infoCount').textContent = '150 Prompts Available';
+    
+    // Automatically select the first prompt (PROMPT-001) in this section
+    const targetGrp = document.getElementById('grp-' + val);
+    if (targetGrp && targetGrp.firstElementChild) {
+      targetGrp.firstElementChild.selected = true;
+    }
+  } else if (val === 'custom-upload') {
+    infoEl.classList.add('hidden');
+    uploadZone.classList.remove('hidden');
+    scopeContainer.classList.add('hidden');
+    document.getElementById('singlePromptContainer').classList.add('hidden');
+  } else {
+    infoEl.classList.add('hidden');
+    uploadZone.classList.add('hidden');
+    scopeContainer.classList.remove('hidden');
+  }
+  updateSummary();
+}
+
+function getSelectedPromptCount() {
+  const ds = document.getElementById('datasetSelect').value;
+  if (ds === 'custom-upload') {
+    return customUploadedCount || 1;
+  }
+  const scope = document.querySelector('input[name="promptScope"]:checked')?.value || 'single';
+  return (scope === 'single') ? 1 : 150;
+}
+
+function updateSummary() {
+  const ds = document.getElementById('datasetSelect').value;
+  const dsNames = {
+    'enterprise-qa': 'enterprise-qa',
+    'coding-benchmark': 'coding-benchmark',
+    'reasoning-eval': 'reasoning-eval',
+    'safety-red-team': 'safety-red-team',
+    'custom-upload': uploadedFileName ? `Custom (${uploadedFileName})` : 'Custom Upload'
+  };
+
+  const promptCount = getSelectedPromptCount();
+
+  document.getElementById('sumDataset').textContent = dsNames[ds] || '—';
+  document.getElementById('sumPrompts').textContent = promptCount === 1 ? '1 prompt' : `${promptCount} prompts`;
+
+  const selModels = document.querySelectorAll('.model-card.selected');
+  const modelCount = selModels.length;
+  document.getElementById('sumModels').textContent = modelCount;
+
+  const inferences = promptCount * modelCount;
+  const infEl = document.getElementById('sumInferences');
+  if (infEl) infEl.textContent = inferences.toLocaleString();
+
+  const topKVal = document.getElementById('topKSelection')?.value || '3';
+  const topKEl = document.getElementById('sumTopK');
+  if (topKEl) topKEl.textContent = 'Top ' + topKVal;
+
+  document.getElementById('sumJudge').textContent = 'Claude Haiku 4.5';
+  const gr = document.querySelector('input[name="guardrails"]:checked');
+  document.getElementById('sumGuardrails').textContent = gr ? (gr.value === 'enabled' ? 'Enabled' : 'Disabled') : '—';
+
+  let cost = 0, maxTime = 0;
+  selModels.forEach(m => {
+    cost += (parseFloat(m.dataset.cost) || 0) * promptCount;
+    maxTime = Math.max(maxTime, parseFloat(m.dataset.time) || 0);
+  });
+  document.getElementById('sumCost').textContent = cost > 0 ? '$' + cost.toFixed(4) : '$0.00';
+  document.getElementById('sumTime').textContent = maxTime > 0 ? (promptCount === 1 ? '< 10 sec' : '~' + maxTime + ' min') : '—';
+}
+
+function buildReviewSummary() {
+  const ds = document.getElementById('datasetSelect').value;
+  const name = document.getElementById('evalName').value;
+  const selModels = [...document.querySelectorAll('.model-card.selected')].map(m => m.querySelector('.model-card-name').textContent);
+  const gr = document.querySelector('input[name="guardrails"]:checked');
+  const topK = document.getElementById('topKSelection')?.value || '3';
+  const promptCount = getSelectedPromptCount();
+  const totalInferences = selModels.length * promptCount;
+
+  const html = `
+    <div class="grid-2">
+      <div><div class="text-xs text-muted mb-8">EVALUATION NAME</div><div class="font-bold">${name || '—'}</div></div>
+      <div><div class="text-xs text-muted mb-8">DATASET / PROMPT COUNT</div><div class="font-bold">${ds || '—'} · <span class="text-primary">${promptCount === 1 ? '1 Single Prompt' : promptCount + ' Prompts'}</span></div></div>
+      <div><div class="text-xs text-muted mb-8">JUDGE MODEL</div><div class="font-bold">Claude Haiku 4.5 (Supervisor Agent)</div></div>
+      <div><div class="text-xs text-muted mb-8">GUARDRAILS & TOP-K</div><div class="font-bold">${gr?.value === 'enabled' ? '✅ Enabled' : '❌ Disabled'} · Top-${topK} Goal</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="flex justify-between items-center mb-8">
+      <div class="text-xs text-muted">MODELS TESTED (${selModels.length})</div>
+      <div class="badge badge-primary">${totalInferences.toLocaleString()} Total Inferences (${promptCount} × ${selModels.length})</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${selModels.map(m => `<span class="badge badge-primary">${m}</span>`).join('')}
+    </div>`;
+  document.getElementById('reviewSummary').innerHTML = html;
+}
+
+function launchEvaluation() {
+  const btn = document.getElementById('launchBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px;"></span> Launching…';
+
+  const ds = document.getElementById('datasetSelect').value || 'enterprise-qa';
+  const name = document.getElementById('evalName').value || 'Benchmark Evaluation';
+  const selCardEls = [...document.querySelectorAll('.model-card.selected')];
+  const topK = parseInt(document.getElementById('topKSelection')?.value || '3', 10);
+  const promptCount = getSelectedPromptCount();
+
+  // Model Profiles
+  const modelProfiles = {
+    'amazon-nova-lite': { name: 'Amazon Nova Lite', provider: 'Amazon', accuracy: 94.2, latency: 190, cost: 0.0003, flags: 0, desc: 'Ultra Fast & Cheap' },
+    'mistral-7b': { name: 'Mistral 7B', provider: 'Mistral AI', accuracy: 86.5, latency: 280, cost: 0.0006, flags: 1, desc: 'Lightweight & Efficient' },
+    'deepseek-v3-1': { name: 'DeepSeek V3.1', provider: 'DeepSeek', accuracy: 93.4, latency: 410, cost: 0.0007, flags: 0, desc: 'Advanced MoE Reasoning' },
+    'llama3-70b': { name: 'Llama 3 70B', provider: 'Meta', accuracy: 91.0, latency: 540, cost: 0.0018, flags: 1, desc: 'Large Open Model' },
+    'gpt-5-6-luna': { name: 'GPT-5.6 Luna', provider: 'OpenAI', accuracy: 97.6, latency: 320, cost: 0.0020, flags: 0, desc: 'Next-Gen Frontier Reasoning' }
+  };
+
+  // Tested models list
+  let testedModels = selCardEls.map(card => {
+    const key = card.dataset.model;
+    return modelProfiles[key] || { name: card.querySelector('.model-card-name').textContent, provider: 'Bedrock', accuracy: 90, latency: 300, cost: 0.001, flags: 0 };
+  });
+
+  if (testedModels.length === 0) {
+    testedModels = Object.values(modelProfiles);
+  }
+
+  // Rank tested models by accuracy descending to identify Best Model and Top-K
+  testedModels.sort((a, b) => b.accuracy - a.accuracy);
+  testedModels.forEach((m, idx) => {
+    m.rank = idx + 1;
+    m.isBest = (idx === 0);
+  });
+
+  const bestModel = testedModels[0];
+  const totalInferences = promptCount * testedModels.length;
+
+  // Single prompt detail if 1 prompt selected
+  let promptDetail = '';
+  if (promptCount === 1) {
+    const promptSel = document.getElementById('singlePromptSelect');
+    if (promptSel && promptSel.value !== 'custom') {
+      promptDetail = promptSel.selectedOptions[0].text;
+    } else {
+      promptDetail = document.getElementById('customPromptText')?.value || 'Custom user prompt';
+    }
+  }
+
+  const runPayload = {
+    runId: 'RUN-' + Math.random().toString(36).substr(2, 6).toUpperCase(),
+    evalName: name,
+    dataset: ds,
+    promptScope: (promptCount === 1) ? 'single' : 'batch',
+    promptText: promptDetail,
+    promptsCount: promptCount, // EXACT: 1 or 150
+    modelsCount: testedModels.length, // EXACT: 5
+    totalInferences: totalInferences, // EXACT: 5 or 750
+    judgeModel: 'Claude Haiku 4.5',
+    topK: topK,
+    bestModel: bestModel,
+    testedModels: testedModels,
+    timestamp: new Date().toISOString()
+  };
+
+  // Store run in localStorage
+  try {
+    localStorage.setItem('evalhub_active_run', JSON.stringify(runPayload));
+  } catch(e) {
+    console.error('Storage error', e);
+  }
+
+  setTimeout(() => {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('step-running').classList.remove('hidden');
+    showToast('Evaluation launched successfully!', 'success');
+    simulateProgress(runPayload);
+  }, 1000);
+}
+
+function simulateProgress(run) {
+  const promptLabel = run.promptsCount === 1 ? '1 prompt' : `${run.promptsCount} prompts`;
+  const steps = [
+    { el: 'ps-2', msg: `Loading ${promptLabel} from S3 (dataset/${run.dataset}/)…`, pct: 15 },
+    { el: 'ps-3', msg: `Testing all ${run.modelsCount} models on ${promptLabel} (${run.totalInferences} total inferences via Bedrock)…`, pct: 40 },
+    { el: 'ps-4', msg: `Running AWS Guardrails safety check on ${run.totalInferences} responses…`, pct: 65 },
+    { el: 'ps-5', msg: `Claude Haiku 4.5 grading responses & computing Best Model + Top-${run.topK}…`, pct: 85 },
+    { el: 'ps-6', msg: `Saving leaderboard metrics to DynamoDB & S3…`, pct: 95 },
+  ];
+  let i = 0;
+  function advance() {
+    if (i > 0) {
+      const prev = document.getElementById(steps[i-1].el);
+      prev.className = 'eval-progress-step done';
+      prev.querySelector('.step-status-icon').innerHTML = '<i class="fa fa-check"></i>';
+    }
+    if (i < steps.length) {
+      const cur = document.getElementById(steps[i].el);
+      cur.className = 'eval-progress-step running';
+      cur.querySelector('.step-status-icon').innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;"></div>';
+      document.getElementById('runningStatus').textContent = steps[i].msg;
+      document.getElementById('progressPct').textContent = steps[i].pct + '%';
+      document.getElementById('mainProgressBar').style.width = steps[i].pct + '%';
+      i++; setTimeout(advance, 1500);
+    } else {
+      document.getElementById('progressPct').textContent = '100%';
+      document.getElementById('mainProgressBar').style.width = '100%';
+      document.getElementById('ps-6').className = 'eval-progress-step done';
+      document.getElementById('ps-6').querySelector('.step-status-icon').innerHTML = '<i class="fa fa-check"></i>';
+      document.getElementById('runningStatus').textContent = `Evaluation complete! Best Model: ${run.bestModel.name} (${run.bestModel.accuracy}% accuracy). Top-${run.topK} rankings ready.`;
+      document.querySelector('.running-dots').innerHTML = '<i class="fa fa-check-circle" style="color:var(--success);font-size:20px;"></i>';
+      document.getElementById('viewResultsBtn').style.display = 'inline-flex';
+      showToast(`🎉 Evaluation complete! Best Model: ${run.bestModel.name}`, 'success', 5000);
+    }
+  }
+  setTimeout(advance, 500);
+}
+
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.style.borderColor='var(--primary)'; e.currentTarget.style.background='var(--primary-light)'; }
+function handleDrop(e) { e.preventDefault(); e.currentTarget.style.borderColor=''; e.currentTarget.style.background=''; const file=e.dataTransfer.files[0]; if(file) processUploadedFile(file); }
+function handleFileUpload(e) { const file=e.target.files[0]; if(file) processUploadedFile(file); }
+
+function processUploadedFile(file) {
+  uploadedFileName = file.name;
+  // If single prompt file (prompt_XXX.json or small size)
+  if (file.name.toLowerCase().startsWith('prompt_') || file.size < 4000) {
+    customUploadedCount = 1;
+    document.getElementById('uploadLabel').innerHTML = `✅ <strong>${file.name}</strong> loaded (Single Prompt: 1 prompt detected)`;
+    showToast(`Single prompt file "${file.name}" loaded (1 prompt).`, 'success');
+  } else {
+    customUploadedCount = 150;
+    document.getElementById('uploadLabel').innerHTML = `✅ <strong>${file.name}</strong> loaded (Dataset: 150 prompts detected)`;
+    showToast(`Dataset file "${file.name}" loaded (150 prompts).`, 'success');
+  }
+  updateSummary();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Ensure all 5 models are selected automatically
+  selectAllModels(true);
+  updateSummary();
+});
+</script>
+</body>
+</html>

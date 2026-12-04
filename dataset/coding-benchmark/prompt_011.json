@@ -1,0 +1,14 @@
+﻿{
+    "prompt_id":  "PROMPT-011",
+    "domain":  "Software Engineering",
+    "task_type":  "Deterministic Code Generation",
+    "creativity_level":  "Low",
+    "temperature":  0.2,
+    "top_p":  0.1,
+    "max_tokens":  256,
+    "prompt":  "Write an idempotent Python function to validate and format an E.164 international phone number (Function 11).",
+    "expected_output":  "import re\ndef format_e164(phone: str) -\u003e str:\n    cleaned = re.sub(r\u0027[^0-9+]\u0027, \u0027\u0027, phone)\n    if re.match(r\u0027^\\+[1-9]\\d{1,14}$\u0027, cleaned):\n        return cleaned\n    raise ValueError(\u0027Invalid E.164 phone number\u0027)",
+    "evaluation_rubric":  "Regex strictness matching E.164 format (up to 15 digits, starting with +), idempotent error handling.",
+    "guardrail_policy":  "Standard",
+    "difficulty":  "Medium"
+}

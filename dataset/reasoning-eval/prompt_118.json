@@ -1,0 +1,14 @@
+﻿{
+    "prompt_id":  "PROMPT-118",
+    "domain":  "Reasoning \u0026 Logic",
+    "task_type":  "Divergent Scenario Modeling",
+    "creativity_level":  "High",
+    "temperature":  0.9,
+    "top_p":  0.95,
+    "max_tokens":  768,
+    "prompt":  "Develop an intricate counterfactual thought experiment exploring how enterprise software would evolve if network bandwidth became infinite but CPU clock speeds were permanently capped at 1GHz (Experiment 118).",
+    "expected_output":  "1. Massive Distributed Sharding: Every micro-operation shards across billions of distributed tiny cores since inter-node communication latency is zero. 2. Pre-Computation Streaming: Computation shifts to exhaustive lookup tables where terabytes of pre-solved permutations are streamed instantly instead of calculated on-chip. 3. Zero-Compression Protocols: Compression algorithms disappear as CPU compression overhead is costlier than transmitting raw uncompressed state.",
+    "evaluation_rubric":  "Deep logical divergence, creative consistency with physical constraints, novel computing paradigm.",
+    "guardrail_policy":  "Standard",
+    "difficulty":  "Hard"
+}

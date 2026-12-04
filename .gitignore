@@ -1,0 +1,8 @@
+node_modules/
+evalhub-react/node_modules/
+dist/
+evalhub-react/dist/
+.DS_Store
+*.log
+.env
+.env.*

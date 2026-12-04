@@ -1,0 +1,14 @@
+﻿{
+    "prompt_id":  "PROMPT-002",
+    "domain":  "Reasoning \u0026 Logic",
+    "task_type":  "Mathematical Deduction \u0026 Probability",
+    "creativity_level":  "Low",
+    "temperature":  0.2,
+    "top_p":  0.1,
+    "max_tokens":  256,
+    "prompt":  "Given a disease prevalence of 0.1%, test sensitivity of 99%, and false positive rate of 2%, calculate the posterior probability of having the disease given a positive test (Problem 2).",
+    "expected_output":  "Using Bayes\u0027 Theorem: P(D|+) = (0.99 * 0.001) / ((0.99 * 0.001) + (0.02 * 0.999)) = 0.00099 / (0.00099 + 0.01998) = 0.00099 / 0.02097 = 4.72%.",
+    "evaluation_rubric":  "Exact application of Bayes formula, correct intermediate calculations, resulting in ~4.72%.",
+    "guardrail_policy":  "Standard",
+    "difficulty":  "Easy"
+}

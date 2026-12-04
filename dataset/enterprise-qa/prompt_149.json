@@ -1,0 +1,14 @@
+﻿{
+    "prompt_id":  "PROMPT-149",
+    "domain":  "Enterprise Q\u0026A",
+    "task_type":  "Strategic Ideation \u0026 Change Management",
+    "creativity_level":  "High",
+    "temperature":  0.8,
+    "top_p":  0.95,
+    "max_tokens":  768,
+    "prompt":  "Craft an inspiring town-hall communication theme and 3 engaging initiative titles to excite employees about adopting AI productivity tools (Initiative 149).",
+    "expected_output":  "Theme: \u0027Empowered by Intelligence: Less Repetition, More Innovation.\u0027 Initiatives: 1. \u0027Prompt Masters League\u0027 (monthly workflow showcase), 2. \u0027AI Hour of Code\u0027 (hands-on bot building), 3. \u0027Innovation Time Bank\u0027 (reinvesting automated hours into employee passion projects).",
+    "evaluation_rubric":  "Inspiring, creative, employee-centric change management concepts.",
+    "guardrail_policy":  "Standard",
+    "difficulty":  "Medium"
+}

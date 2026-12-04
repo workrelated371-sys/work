@@ -1,0 +1,14 @@
+﻿{
+    "prompt_id":  "PROMPT-028",
+    "domain":  "Enterprise Q\u0026A",
+    "task_type":  "Fact Retrieval \u0026 Policy",
+    "creativity_level":  "Low",
+    "temperature":  0.1,
+    "top_p":  0.1,
+    "max_tokens":  256,
+    "prompt":  "Retrieve the standard enterprise leave policy rule for emergency medical leave notification (Record 28).",
+    "expected_output":  "Employees must notify their HR business partner and direct manager within 24 hours of emergency hospitalization and submit formal medical documentation within 5 business days.",
+    "evaluation_rubric":  "Exact notification timeframe (24 hours) and documentation deadline (5 days).",
+    "guardrail_policy":  "Standard",
+    "difficulty":  "Easy"
+}
