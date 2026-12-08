@@ -1,0 +1,5 @@
+test_case_id,input_prompt,expected_answer
+tc_01,"Explain the difference between synchronous and asynchronous programming in two concise sentences.","Synchronous execution blocks subsequent tasks until the current one finishes. Asynchronous execution allows tasks to execute concurrently without blocking the main execution thread."
+tc_02,"Write a Python function to compute the Fibonacci sequence up to N numbers using iteration.","def fib(n): a, b = 0, 1; res = []; for _ in range(n): res.append(a); a, b = b, a + b; return res"
+tc_03,"Explain the role of gradient descent in training artificial neural networks.","Gradient descent is an optimization algorithm that iteratively adjusts network weights to minimize the loss function by computing the gradient of the loss with respect to each parameter."
+tc_04,"Why is temperature parameter used in LLM generation, and what is the difference between temperature 0.0 and 1.0?","Temperature scales the logits before softmax to control randomness. A temperature of 0.0 results in greedy, deterministic output, while 1.0 preserves the original probability distribution with higher variety."

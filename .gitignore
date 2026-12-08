@@ -1,8 +1,31 @@
-node_modules/
-evalhub-react/node_modules/
-dist/
-evalhub-react/dist/
-.DS_Store
-*.log
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & Secrets (NEVER commit real keys)
 .env
-.env.*
+backend/.env
+frontend/.env
+.env.local
+*.pem
+*.key
+
+# Node & Frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+dist/
+build/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
