@@ -1,5 +1,4 @@
 import { Play, GitCompare, FileBarChart2, DollarSign } from 'lucide-react';
-import { MODEL_PERFORMANCE_LIST } from '../../data/sailidoDashboardData';
 
 const COST_COLORS = ['#10B981', '#2563EB', '#F59E0B', '#6366F1', '#64748B'];
 
@@ -10,19 +9,16 @@ export default function RightWidgetsRail({
   onCompareModels,
   onViewReports,
 }) {
-  const hasLiveCost = comparisonRows.some((r) => (r.total_cost_usd || 0) > 0);
-  const items = hasLiveCost
-    ? comparisonRows.map((r, idx) => ({
+  const items = comparisonRows
+    .filter((r) => (r.evaluation_count || 0) > 0)
+    .map((r, idx) => ({
         id: r.model_id,
         name: r.model_name || r.model_id,
         totalCost: Number(r.total_cost_usd || 0),
         barColor: COST_COLORS[idx % COST_COLORS.length],
-      }))
-    : MODEL_PERFORMANCE_LIST;
+      }));
 
-  const totalCost = hasLiveCost
-    ? Number(metricsData?.total_estimated_cost_usd || items.reduce((acc, m) => acc + m.totalCost, 0))
-    : items.reduce((acc, m) => acc + m.totalCost, 0);
+  const totalCost = Number(metricsData?.total_estimated_cost_usd || 0);
 
   return (
     <div className="space-y-5">
@@ -30,8 +26,8 @@ export default function RightWidgetsRail({
       <div className="sailido-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-[15px] font-bold text-slate-900">Quick Actions</h3>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] text-[11px] font-semibold">
-            Live
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] text-[11px] font-semibold">
+            Ready
           </span>
         </div>
 
@@ -85,13 +81,13 @@ export default function RightWidgetsRail({
               ${totalCost.toFixed(2)}
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
-            Within Budget
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">
+            Actual spend
           </span>
         </div>
 
         <div className="space-y-3">
-          {items.map((m) => {
+          {items.length === 0 ? <p className="py-5 text-center text-sm text-slate-400">No cost data yet</p> : items.map((m) => {
             const pct = totalCost > 0 ? Math.round((m.totalCost / totalCost) * 100) : 0;
             return (
               <div key={m.id}>

@@ -4,7 +4,6 @@ import EvaluationPerformanceChart from '../dashboard/EvaluationPerformanceChart'
 import FailureAndModelsRow from '../dashboard/FailureAndModelsRow';
 import RecentRunsTable from '../dashboard/RecentRunsTable';
 import RightWidgetsRail from '../dashboard/RightWidgetsRail';
-import { RECENT_EVALUATION_RUNS } from '../../data/sailidoDashboardData';
 import { evalhubApi } from '../../services/evalhubApi';
 import { downloadCSV } from '../../utils/downloads';
 import { useToast } from '../Toast';
@@ -29,15 +28,18 @@ export default function DashboardView({
       evalhubApi.getModelComparison().catch(() => ({ models: [] })),
     ]).then(([m, t, runs, cmp]) => {
       if (m) setMetricsData(m);
-      if (t) setTrendsData(t);
+      if (t) setTrendsData({ ...t, timeline: t.timeline || t.score_timeline || [] });
       if (Array.isArray(runs) && runs.length > 0) setLiveRuns(runs);
       if (Array.isArray(cmp?.models) && cmp.models.length > 0) setComparisonRows(cmp.models);
     });
   }, []);
 
   const handleExport = () => {
-    const rows = liveRuns.length > 0 ? liveRuns : RECENT_EVALUATION_RUNS;
-    downloadCSV(rows, 'evalhub-dashboard-report');
+    if (liveRuns.length === 0) {
+      showToast('No evaluation runs to export yet.', 'info');
+      return;
+    }
+    downloadCSV(liveRuns, 'evalhub-dashboard-report');
     showToast('Evaluation report exported as CSV', 'success');
   };
 

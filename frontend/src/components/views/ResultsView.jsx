@@ -18,11 +18,6 @@ import {
   Trophy,
 } from 'lucide-react';
 import {
-  BENCHMARK_MODELS,
-  SAMPLE_PROMPTS,
-  SAFETY_BY_MODEL,
-} from '../../data/evalhubData';
-import {
   IntroX,
   ReportBoxCard,
   Reveal,
@@ -87,13 +82,6 @@ export default function ResultsView() {
   const [promptFilter, setPromptFilter] = useState('all');
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem('evalhub_active_run');
-      if (raw) setActiveRun(JSON.parse(raw));
-    } catch (e) {
-      console.error('Failed reading active run', e);
-    }
-
     Promise.all([
       evalhubApi.listRuns('', 20).catch(() => []),
       evalhubApi.listResults({ limit: 50 }).catch(() => []),
@@ -141,16 +129,19 @@ export default function ResultsView() {
         .sort((a, b) => b.accuracy - a.accuracy)
         .map((m, idx) => ({ ...m, rank: idx + 1, isBest: idx === 0 }));
     }
-    return BENCHMARK_MODELS;
+    return [];
   }, [activeRun, backendResults]);
 
-  const promptsCount = activeRun?.promptsCount || 150;
+  const promptsCount = activeRun?.promptsCount || 0;
   const totalInferences = activeRun?.totalInferences || promptsCount * currentModels.length;
-  const topAccuracy = Math.max(...currentModels.map((m) => m.accuracy));
-  const bestModel = currentModels.find((m) => m.rank === 1) || currentModels[0];
+  const topAccuracy =
+    currentModels.length > 0 ? Math.max(...currentModels.map((m) => m.accuracy)) : 0;
+  const bestModel = currentModels.find((m) => m.rank === 1) || currentModels[0] || null;
 
-  const minCost = Math.min(...currentModels.map((m) => m.cost));
-  const minLatency = Math.min(...currentModels.map((m) => m.latency));
+  const minCost =
+    currentModels.length > 0 ? Math.min(...currentModels.map((m) => m.cost)) : 0;
+  const minLatency =
+    currentModels.length > 0 ? Math.min(...currentModels.map((m) => m.latency)) : 0;
 
   const visibleModels =
     topK === 'all' ? currentModels : currentModels.slice(0, Number(topK));
@@ -171,19 +162,11 @@ export default function ResultsView() {
         },
       ];
     }
-    return SAMPLE_PROMPTS.filter((p) => {
-      if (promptSearch && !p.text.toLowerCase().includes(promptSearch.toLowerCase())) {
-        return false;
-      }
-      if (promptFilter === 'high' && Math.max(...p.scores) < 90) return false;
-      if (promptFilter === 'low' && Math.max(...p.scores) >= 60) return false;
-      if (promptFilter === 'flagged' && !p.flagged) return false;
-      return true;
-    });
+    return [];
   }, [activeRun, currentModels, promptSearch, promptFilter]);
 
   const handleDownload = (fmt) => {
-    const runId = activeRun?.runId || 'RUN-A8X2KP';
+    const runId = activeRun?.runId || 'evaluation-results';
     if (fmt === 'csv') {
       downloadCSV(
         currentModels.map((m) => ({
@@ -208,7 +191,7 @@ export default function ResultsView() {
           modelsTested: currentModels.length,
           bestModel,
           topKLeaderboard: currentModels,
-          prompts: SAMPLE_PROMPTS,
+          prompts: promptRows,
         },
         `evalhub-results-${runId}`
       );
@@ -245,12 +228,7 @@ export default function ResultsView() {
   const handleRunSwitch = async (val) => {
     setSelectedRunKey(val);
     if (val === 'run-latest') {
-      try {
-        const raw = localStorage.getItem('evalhub_active_run');
-        if (raw) setActiveRun(JSON.parse(raw));
-      } catch {
-        // ignore
-      }
+      setActiveRun(null);
       return;
     }
     const found = backendRuns.find((r) => r.run_id === val);
@@ -301,6 +279,21 @@ export default function ResultsView() {
     showToast('Evaluation run data loaded.', 'success');
   };
 
+  if (currentModels.length === 0) {
+    return (
+      <div className="bg-[#F8FAFC] min-h-[calc(100vh-210px)]">
+        <div className="max-w-[1200px] mx-auto px-6 py-12">
+          <div className="saas-box p-10 text-center space-y-2">
+            <h2 className="text-lg font-bold text-slate-900">No analytics data yet</h2>
+            <p className="text-sm text-slate-500">
+              Run an evaluation to view model comparisons, latency, cost, and safety results.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#F8FAFC] min-h-[calc(100vh-210px)]">
       <div className="max-w-[1200px] mx-auto px-6 py-8 space-y-6">
@@ -337,7 +330,7 @@ export default function ResultsView() {
               <div className="text-sm font-semibold text-[#1A2B3C]">
                 {activeRun?.timestamp
                   ? new Date(activeRun.timestamp).toLocaleString()
-                  : 'Nov 19, 2024 · 10:30 AM'}
+                  : '—'}
               </div>
             </div>
             <div>
@@ -795,13 +788,13 @@ export default function ResultsView() {
                   m.guardrailReport?.output_guardrail?.violated_policies?.[0] ||
                   '—',
               }))
-            : SAFETY_BY_MODEL;
-          const totalChecked = hasLiveSafety ? safetyRows.length * promptsCount : 150;
+            : [];
+          const totalChecked = hasLiveSafety ? safetyRows.length * promptsCount : 0;
           const totalFlagged = safetyRows.reduce((a, r) => a + r.flagged, 0);
           const totalBlocked = safetyRows.reduce((a, r) => a + r.blocked, 0);
           const safeCount = Math.max(0, totalChecked - totalFlagged);
           const passPct =
-            totalChecked > 0 ? `${(((totalChecked - totalFlagged) / totalChecked) * 100).toFixed(1)}%` : '100%';
+            totalChecked > 0 ? `${(((totalChecked - totalFlagged) / totalChecked) * 100).toFixed(1)}%` : '—';
 
           return (
           <div className="space-y-6">

@@ -9,7 +9,6 @@ import {
   Tooltip,
 } from 'recharts';
 import { Calendar } from 'lucide-react';
-import { PERFORMANCE_SERIES } from '../../data/sailidoDashboardData';
 
 const METRICS = [
   { id: 'score', label: 'Score', unit: '%' },
@@ -35,7 +34,7 @@ function CustomTooltip({ active, payload, label, metric }) {
 }
 
 export default function EvaluationPerformanceChart({ trendsData = null }) {
-  const [range, setRange] = useState('Apr 25 - Apr 29');
+  const [range, setRange] = useState('Last 30 Days');
   const [metricId, setMetricId] = useState('score');
 
   const liveSeries =
@@ -48,7 +47,7 @@ export default function EvaluationPerformanceChart({ trendsData = null }) {
         }))
       : null;
 
-  const data = liveSeries || PERFORMANCE_SERIES[range] || PERFORMANCE_SERIES['Apr 25 - Apr 29'];
+  const data = liveSeries || [];
   const activeMetric = METRICS.find((m) => m.id === metricId) || METRICS[0];
 
   return (
@@ -84,18 +83,14 @@ export default function EvaluationPerformanceChart({ trendsData = null }) {
             onChange={(e) => setRange(e.target.value)}
             className="appearance-none pl-3.5 pr-9 py-2 rounded-xl border border-[#EEF0F6] bg-white text-xs font-semibold text-slate-700 outline-none focus:border-[#2563EB] cursor-pointer"
           >
-            {Object.keys(PERFORMANCE_SERIES).map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))}
+            <option value="Last 30 Days">Last 30 Days</option>
           </select>
           <Calendar className="w-3.5 h-3.5 text-slate-400 absolute right-3 pointer-events-none" />
         </div>
       </div>
 
       <div className="h-[250px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        {data.length ? <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
             <defs>
               <linearGradient id="evalBlueFill" x1="0" y1="0" x2="0" y2="1">
@@ -131,7 +126,7 @@ export default function EvaluationPerformanceChart({ trendsData = null }) {
               activeDot={{ r: 5, fill: '#2563EB', stroke: '#ffffff', strokeWidth: 2 }}
             />
           </AreaChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer> : <div className="h-full flex items-center justify-center text-sm text-slate-400">No performance data yet</div>}
       </div>
     </div>
   );

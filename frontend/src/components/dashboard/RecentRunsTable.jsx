@@ -1,5 +1,4 @@
 import { ChevronRight } from 'lucide-react';
-import { RECENT_EVALUATION_RUNS } from '../../data/sailidoDashboardData';
 
 export default function RecentRunsTable({
   searchQuery = '',
@@ -7,9 +6,7 @@ export default function RecentRunsTable({
   onViewAll,
   onSelectRun,
 }) {
-  const sourceRows =
-    liveRuns.length > 0
-      ? liveRuns.map((r) => ({
+  const sourceRows = liveRuns.map((r) => ({
           id: r.run_id,
           name: `${r.run_type === 'dataset' ? 'Batch Evaluation' : 'Evaluation Run'} (${r.evaluation_mode || 'live'})`,
           model: r.target_model_id,
@@ -24,8 +21,7 @@ export default function RecentRunsTable({
               : 'Failed',
           date: r.created_at ? new Date(r.created_at).toLocaleDateString() : '',
           raw: r,
-        }))
-      : RECENT_EVALUATION_RUNS;
+        }));
 
   const q = searchQuery.trim().toLowerCase();
   const rows = sourceRows.filter(
@@ -70,7 +66,7 @@ export default function RecentRunsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F1F3F9] text-[13px]">
-            {rows.map((r) => (
+            {rows.length === 0 ? <tr><td colSpan={6} className="px-6 py-10 text-center text-sm text-slate-400">No evaluation runs yet</td></tr> : rows.map((r) => (
               <tr
                 key={r.id}
                 onClick={() => onSelectRun && onSelectRun(r)}

@@ -1,34 +1,36 @@
 import { motion } from 'framer-motion';
 import { TrendingUp } from 'lucide-react';
-import { SUMMARY_KPIS } from '../../data/sailidoDashboardData';
 
 export default function SummaryKpiCards({ metricsData = null }) {
-  const hasLive = metricsData && metricsData.total_evaluations > 0;
-  const kpis = hasLive
+  const kpis = metricsData
     ? [
         {
           id: 'total-evals',
           title: 'Total Evaluations',
           value: metricsData.total_evaluations.toLocaleString(),
           trend: `${metricsData.active_projects_count || 0} Projects`,
-          bars: [42, 78, 56],
+          bars: [],
         },
         {
           id: 'total-cost',
           title: 'Total Cost (USD)',
           value: `$${Number(metricsData.total_estimated_cost_usd || 0).toFixed(4)}`,
           trend: `${(metricsData.total_token_consumption || 0).toLocaleString()} tokens`,
-          bars: [50, 88, 64],
+          bars: [],
         },
         {
           id: 'avg-score',
           title: 'Average Score',
           value: `${(Number(metricsData.average_quality_score || 0) * 10).toFixed(1)}%`,
           trend: `${Math.round(metricsData.average_latency_ms || 0)}ms avg`,
-          bars: [60, 92, 74],
+          bars: [],
         },
       ]
-    : SUMMARY_KPIS;
+    : [
+        { id: 'total-evals', title: 'Total Evaluations', value: '—', trend: 'No data yet', bars: [] },
+        { id: 'total-cost', title: 'Total Cost (USD)', value: '—', trend: 'No data yet', bars: [] },
+        { id: 'avg-score', title: 'Average Score', value: '—', trend: 'No data yet', bars: [] },
+      ];
 
   return (
     <div className="grid sm:grid-cols-3 gap-5">

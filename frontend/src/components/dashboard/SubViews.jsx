@@ -450,7 +450,7 @@ export function ModelsView() {
           name: c.model_name || c.model_id,
           score: Math.round((c.avg_quality_score || 0) * 10 * 10) / 10,
         }))
-      : MODEL_PERFORMANCE_LIST;
+      : [];
 
   return (
     <div className="space-y-5">

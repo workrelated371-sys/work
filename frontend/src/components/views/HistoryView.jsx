@@ -14,7 +14,6 @@ import {
   Plus,
   X,
 } from 'lucide-react';
-import { HISTORY_RUNS } from '../../data/evalhubData';
 import { evalhubApi } from '../../services/evalhubApi';
 import {
   IntroX,
@@ -59,7 +58,7 @@ export default function HistoryView({ onOpenResults, onNewEval }) {
       .catch(() => {});
   }, []);
 
-  const allRuns = backendRuns.length > 0 ? backendRuns : HISTORY_RUNS;
+  const allRuns = backendRuns;
   const completedCount = allRuns.filter((r) => r.status === 'completed').length;
   const failedCount = allRuns.filter((r) => r.status === 'failed').length;
   const runningCount = allRuns.filter((r) => r.status === 'running').length;
