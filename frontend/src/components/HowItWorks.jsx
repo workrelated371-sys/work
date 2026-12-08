@@ -1,84 +1,68 @@
-import { useRef } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { KeyRound, Database, Cpu, ShieldCheck, Sparkles, BarChart3 } from 'lucide-react';
-import { PIPELINE_STEPS } from '../data/evalhubData';
-import { Reveal, SpotlightCard, StaggerGroup, StaggerItem } from './MotionPrimitives';
+import { Database, Cpu, BarChart3 } from 'lucide-react';
+import { Reveal } from './MotionPrimitives';
 
-const ICONS = { KeyRound, Database, Cpu, ShieldCheck, Sparkles, BarChart3 };
+const STEPS = [
+  {
+    num: '01',
+    title: 'Choose a dataset.',
+    desc: 'Pick a built-in benchmark or upload your own CSV or JSON prompts.',
+    icon: Database,
+  },
+  {
+    num: '02',
+    title: 'Select the models you want to compare.',
+    desc: 'Run the same prompts side by side across your chosen models.',
+    icon: Cpu,
+  },
+  {
+    num: '03',
+    title: 'Review the results.',
+    desc: 'Inspect answer quality, response speed, safety checks, and cost.',
+    icon: BarChart3,
+  },
+];
 
 export default function HowItWorks() {
-  const sectionRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 70%', 'end 60%'],
-  });
-  const pipelineFill = useSpring(scrollYProgress, { stiffness: 130, damping: 24 });
-
   return (
     <section
       id="how-it-works"
-      ref={sectionRef}
-      className="py-24 sm:py-32 bg-white scroll-mt-28"
+      className="py-16 sm:py-20 bg-white scroll-mt-24"
     >
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Sticky Left Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-32">
-            <Reveal>
-              <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF3FA] text-[#1E3A8A] text-[11px] font-bold uppercase tracking-[0.14em] mb-4">
-                Evaluation Pipeline
-              </span>
-              <h2 className="text-3xl sm:text-[42px] font-extrabold text-[#1A2B3C] leading-[1.14] tracking-[-0.025em] mb-5">
-                How EvalHub Works
-              </h2>
-              <p className="text-[16px] text-slate-500 leading-[1.7] mb-8">
-                An automated AWS pipeline from S3 datasets to Bedrock inference and Claude Haiku 4.5 scoring.
-              </p>
+      <div className="max-w-[1100px] mx-auto px-6">
+        <Reveal className="text-center max-w-[580px] mx-auto mb-10">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A2B3C] tracking-tight">
+            From prompts to results
+          </h2>
+          <p className="text-sm sm:text-base text-slate-500 mt-2">
+            Choose a dataset, run your models, and review the results.
+          </p>
+        </Reveal>
 
-              {/* Scroll-linked pipeline progress bar */}
-              <div>
-                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-2">
-                  <span>Pipeline Flow</span>
-                  <span className="text-[#1E3A8A]">6 Stages</span>
+        <div className="grid sm:grid-cols-3 gap-5">
+          {STEPS.map((step) => {
+            const Icon = step.icon;
+            return (
+              <div
+                key={step.num}
+                className="saas-box p-6 flex flex-col gap-3"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-[#EBF3FA] text-[#1E3A8A] flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-extrabold text-[#E85555]">
+                    {step.num}
+                  </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <motion.div
-                    style={{ scaleX: pipelineFill }}
-                    className="h-full origin-left rounded-full bg-gradient-to-r from-[#1E3A8A] via-[#23649C] to-[#0D9488]"
-                  />
-                </div>
+                <h3 className="text-[15px] font-bold text-[#1A2B3C]">
+                  {step.title}
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  {step.desc}
+                </p>
               </div>
-            </Reveal>
-          </div>
-
-          {/* Staggered Right Cards with CloudThat .saas-box */}
-          <StaggerGroup
-            staggerDelay={0.07}
-            className="lg:col-span-7 grid sm:grid-cols-2 gap-5"
-          >
-            {PIPELINE_STEPS.map((step) => {
-              const Icon = ICONS[step.icon] || Sparkles;
-              return (
-                <StaggerItem key={step.num}>
-                  <SpotlightCard className="saas-box h-full p-7 hover:shadow-[0_14px_38px_rgba(30,58,138,0.12)] hover:border-[#23649C]/40 hover:-translate-y-1 transition-all duration-300">
-                    <div>
-                      <div className="flex items-center justify-between mb-5">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#EBF3FA] to-[#D6E8F7] text-[#1E3A8A] flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <span className="text-xs font-extrabold tracking-[0.14em] text-[#E85555]">
-                          {step.num}
-                        </span>
-                      </div>
-                      <h3 className="text-[16px] font-bold text-[#1A2B3C]">
-                        {step.title}
-                      </h3>
-                    </div>
-                  </SpotlightCard>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
+            );
+          })}
         </div>
       </div>
     </section>

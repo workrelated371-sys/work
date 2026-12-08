@@ -631,72 +631,12 @@ export function ReportsView() {
 }
 
 export function SettingsView() {
-  const showToast = useToast();
-  const [judgeConfig, setJudgeConfig] = useState(null);
-  const [providerStatus, setProviderStatus] = useState(null);
-  const [apiKeyStatus, setApiKeyStatus] = useState(null);
-  const [byokInput, setByokInput] = useState('');
-  const [testingConn, setTestingConn] = useState(false);
-
-  const loadSettings = () => {
-    Promise.all([
-      evalhubApi.getJudgeConfig().catch(() => null),
-      evalhubApi.getProviderStatus().catch(() => null),
-      evalhubApi.getApiKeyStatus().catch(() => null),
-    ]).then(([jCfg, pSt, kSt]) => {
-      if (jCfg) setJudgeConfig(jCfg);
-      if (pSt) setProviderStatus(pSt);
-      if (kSt) setApiKeyStatus(kSt);
-    });
-  };
-
-  useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const handleSaveApiKey = async () => {
-    if (!byokInput.trim()) {
-      showToast('Enter a valid NVIDIA API key first.', 'error');
-      return;
-    }
-    try {
-      await evalhubApi.saveApiKey(byokInput.trim());
-      setByokInput('');
-      loadSettings();
-      showToast('NVIDIA API key saved cleanly (BYOK active).', 'success');
-    } catch (err) {
-      showToast(err?.message || 'Failed to save API key.', 'error');
-    }
-  };
-
-  const handleClearApiKey = async () => {
-    try {
-      await evalhubApi.clearApiKey();
-      loadSettings();
-      showToast('Custom BYOK API key cleared.', 'info');
-    } catch (err) {
-      showToast(err?.message || 'Failed to clear API key.', 'error');
-    }
-  };
-
-  const handleTestConnection = async () => {
-    setTestingConn(true);
-    try {
-      const res = await evalhubApi.testConnection();
-      showToast(res?.message || `Connection status: ${res?.status}`, 'success');
-    } catch (err) {
-      showToast(err?.message || 'Connection test failed.', 'error');
-    } finally {
-      setTestingConn(false);
-    }
-  };
-
   return (
     <div className="sailido-card p-6 max-w-2xl space-y-5">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-bold text-slate-900">Backend &amp; Provider Configuration</h3>
         <span className="px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#2563EB] text-[11px] font-semibold">
-          {providerStatus?.active_provider || 'NVIDIA Build'}
+          Amazon Bedrock
         </span>
       </div>
 
@@ -705,69 +645,13 @@ export function SettingsView() {
         <div>
           <div className="text-xs font-semibold text-slate-500">Fixed Judge LLM</div>
           <div className="text-sm font-bold text-slate-900 mt-0.5">
-            {judgeConfig?.model_name || 'meta/llama-3.1-70b-instruct'}
+            Claude Haiku 4.5
           </div>
           <div className="text-[11px] font-mono text-slate-400">
-            {judgeConfig?.model_id || 'meta/llama-3.1-70b-instruct'}
+            anthropic.claude-haiku-4-5-20251001-v1:0
           </div>
         </div>
         <Lock className="w-4 h-4 text-[#2563EB]" />
-      </div>
-
-      {/* BYOK NVIDIA API Key */}
-      <div className="p-4 rounded-xl bg-[#F7F8FC] border border-[#EEF0F6] space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <KeyRound className="w-4 h-4 text-[#2563EB]" />
-            <span>Bring Your Own NVIDIA API Key (BYOK)</span>
-          </div>
-          <span
-            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-              apiKeyStatus?.is_configured
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-amber-50 text-amber-700'
-            }`}
-          >
-            {apiKeyStatus?.is_configured
-              ? `Configured (${apiKeyStatus.masked_key || apiKeyStatus.source})`
-              : 'Simulated / Not Set'}
-          </span>
-        </div>
-
-        <input
-          type="password"
-          value={byokInput}
-          onChange={(e) => setByokInput(e.target.value)}
-          placeholder="nvapi-..."
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#EEF0F6] bg-white text-sm font-mono outline-none focus:border-[#2563EB]"
-        />
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleSaveApiKey}
-            className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer"
-          >
-            Save API Key
-          </button>
-          <button
-            type="button"
-            disabled={testingConn}
-            onClick={handleTestConnection}
-            className="px-4 py-2 rounded-xl border border-[#EEF0F6] bg-white hover:border-[#2563EB] text-xs font-semibold text-slate-700 cursor-pointer"
-          >
-            {testingConn ? 'Testing…' : 'Test Connection'}
-          </button>
-          {apiKeyStatus?.source === 'custom_byok' && (
-            <button
-              type="button"
-              onClick={handleClearApiKey}
-              className="px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-semibold text-red-600 cursor-pointer"
-            >
-              Clear Custom Key
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

@@ -97,7 +97,7 @@ export default function App() {
               <InnerSidebar activePage={activePage} onNavigate={navigate} />
 
               {/* Right Content Canvas */}
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 rounded-[24px] sm:rounded-[30px] lg:rounded-l-none overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activePage}

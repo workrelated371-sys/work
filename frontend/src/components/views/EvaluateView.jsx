@@ -413,9 +413,9 @@ export default function EvaluateView({
         promptsCount: promptCount,
         modelsCount: testedModels.length,
         totalInferences: promptCount * testedModels.length,
-        judgeModel: 'Fixed Judge LLM (meta/llama-3.1-70b-instruct)',
+        judgeModel: 'Claude Haiku 4.5',
         judgeConfig: {
-          model: 'meta/llama-3.1-70b-instruct',
+          model: 'Claude Haiku 4.5',
           inference: effectiveInferenceConfigs['claude-haiku-4-5'],
           metrics: selectedMetricDetails,
         },

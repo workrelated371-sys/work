@@ -46,6 +46,9 @@ export default function Services() {
                       <h3 className="text-[18px] font-bold text-[#1A2B3C]">
                         {svc.title}
                       </h3>
+                      <p className="text-sm text-slate-500 leading-relaxed mt-2.5">
+                        {svc.desc}
+                      </p>
                     </div>
                   </SpotlightCard>
                 </div>
