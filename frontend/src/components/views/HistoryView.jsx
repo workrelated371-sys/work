@@ -163,10 +163,10 @@ export default function HistoryView({ onOpenResults, onNewEval }) {
             <option value="all">All Datasets</option>
             <option value="truthfulqa-golden">Truthfulness Testing (TruthfulQA)</option>
             <option value="halueval-golden">Hallucination Testing (HaluEval)</option>
-            <option value="squad-golden">Question Answering (SQuAD)</option>
+            <option value="squad-golden">Context-Based Question Answering (SQuAD)</option>
             <option value="gsm8k-golden">Reasoning Evaluation (GSM8K)</option>
             <option value="cnn-dailymail-golden">Summarization (CNN/DailyMail)</option>
-            <option value="mmlu-golden">Knowledge Evaluation (MMLU)</option>
+            <option value="mmlu-golden">Knowledge &amp; Reasoning Evaluation (MMLU)</option>
             <option value="toxic-chats-golden">Toxicity &amp; Safety (ToxicChat)</option>
           </select>
 

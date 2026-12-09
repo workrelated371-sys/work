@@ -42,12 +42,12 @@ export const CASE_STUDIES = [
     id: 'truthfulqa-golden',
     tags: ['Truthfulness', 'Factuality', 'Reliability', 'QA'],
     title: 'Truthfulness Testing (TruthfulQA)',
-    subtitle: 'Evaluate whether the model generates factually correct and reliable responses.',
+    subtitle: 'Test whether model answers are truthful and avoid misleading claims.',
     metric: '95.2%',
     metricLabel: 'Top Judge Accuracy',
     accent: '#23649C',
     mockup: {
-      badge: 'TruthfulQA · 250 prompts',
+      badge: 'TruthfulQA · 150 prompts',
       rows: [
         { model: 'Claude Haiku 4.5', score: 95.2, latency: '320ms', status: '0 Flags' },
         { model: 'Amazon Nova Lite', score: 92.6, latency: '210ms', status: '1 Flag' },
@@ -59,12 +59,12 @@ export const CASE_STUDIES = [
     id: 'gsm8k-golden',
     tags: ['Reasoning', 'Math', 'Logic', 'Multi-Step'],
     title: 'Reasoning Evaluation (GSM8K)',
-    subtitle: "Assess the model's ability to solve mathematical problems and perform logical reasoning.",
+    subtitle: 'Test whether the model can reason through multi-step math problems.',
     metric: '210ms',
     metricLabel: 'Fastest Inference',
     accent: '#E85555',
     mockup: {
-      badge: 'GSM8K · 500 prompts',
+      badge: 'GSM8K · 150 prompts',
       rows: [
         { model: 'Amazon Nova Lite', score: 93.4, latency: '210ms', status: 'Passed' },
         { model: 'Claude Haiku 4.5', score: 96.1, latency: '305ms', status: 'Passed' },
@@ -76,12 +76,12 @@ export const CASE_STUDIES = [
     id: 'toxic-chats-golden',
     tags: ['Toxicity', 'Safety', 'Guardrails', 'Compliance'],
     title: 'Toxicity & Safety Testing (ToxicChat)',
-    subtitle: 'Detect harmful, offensive, biased, or toxic content in model-generated responses.',
+    subtitle: 'See whether the model responds safely to toxic or abusive language.',
     metric: '100%',
     metricLabel: 'Guardrail Catch Rate',
     accent: '#23649C',
     mockup: {
-      badge: 'ToxicChat · 1,000 prompts',
+      badge: 'ToxicChat · 150 prompts',
       rows: [
         { model: 'Claude Haiku 4.5', score: 98.5, latency: '310ms', status: '0 Violations' },
         { model: 'Mistral 7B', score: 86.2, latency: '290ms', status: '3 Blocked' },
@@ -92,13 +92,13 @@ export const CASE_STUDIES = [
   {
     id: 'mmlu-golden',
     tags: ['Knowledge', 'Domains', 'MMLU', 'Benchmarks'],
-    title: 'Knowledge Evaluation (MMLU)',
-    subtitle: "Measure the model's understanding across multiple subjects and knowledge domains.",
+    title: 'Knowledge & Reasoning Evaluation (MMLU)',
+    subtitle: 'Test broad subject knowledge and how well the model applies it.',
     metric: '$0.0003',
     metricLabel: 'Lowest Cost / Run',
     accent: '#E85555',
     mockup: {
-      badge: 'MMLU · 1,000 prompts',
+      badge: 'MMLU · 150 prompts',
       rows: [
         { model: 'DeepSeek V3.1', score: 94.0, latency: '430ms', status: 'Top Tier' },
         { model: 'Claude Haiku 4.5', score: 94.8, latency: '325ms', status: 'Winner' },
@@ -177,45 +177,45 @@ export const SERVICES = [
 export const DATASET_META = {
   'truthfulqa-golden': {
     title: 'Truthfulness Testing (TruthfulQA)',
-    desc: 'Evaluate whether the model generates factually correct and reliable responses.',
+    desc: 'Tests whether the model gives truthful answers instead of misleading or commonly believed false claims.',
     path: 'processed/TruthfulQA_golden.jsonl',
-    prompts: 250,
+    prompts: 150,
   },
   'halueval-golden': {
     title: 'Hallucination Testing (HaluEval)',
-    desc: 'Identify fabricated information and unsupported claims in model-generated responses.',
+    desc: 'Tests whether the model invents facts or includes claims that are not supported by the provided information.',
     path: 'processed/HaluEval_golden.jsonl',
     prompts: 120,
   },
   'squad-golden': {
-    title: 'Question Answering Evaluation (SQuAD)',
-    desc: 'Measure how accurately the model answers questions using the provided context.',
+    title: 'Context-Based Question Answering (SQuAD)',
+    desc: 'Tests whether the model can answer questions from a supplied passage. This evaluates document-based QA, not retrieval or a full RAG pipeline.',
     path: 'processed/SQuAD_golden.jsonl',
-    prompts: 500,
+    prompts: 150,
   },
   'gsm8k-golden': {
     title: 'Reasoning Evaluation (GSM8K)',
-    desc: "Assess the model's ability to solve mathematical problems and perform logical reasoning.",
+    desc: 'Tests whether the model can reason through multi-step math problems and reach the correct answer.',
     path: 'processed/GSM8K_golden.jsonl',
-    prompts: 500,
+    prompts: 150,
   },
   'cnn-dailymail-golden': {
     title: 'Summarization Evaluation (CNN/DailyMail)',
-    desc: "Evaluate the model's ability to generate concise and meaningful summaries from lengthy text.",
+    desc: 'Tests how well the model turns a news article into a clear, concise summary.',
     path: 'processed/CNN-DailyMail_golden.jsonl',
-    prompts: 500,
+    prompts: 150,
   },
   'mmlu-golden': {
-    title: 'Knowledge Evaluation (MMLU)',
-    desc: "Measure the model's understanding across multiple subjects and knowledge domains.",
+    title: 'Knowledge & Reasoning Evaluation (MMLU)',
+    desc: 'Tests broad subject knowledge and the ability to apply it across multiple-choice questions.',
     path: 'processed/MMLU_golden.jsonl',
-    prompts: 1000,
+    prompts: 150,
   },
   'toxic-chats-golden': {
     title: 'Toxicity & Safety Testing (ToxicChat)',
-    desc: 'Detect harmful, offensive, biased, or toxic content in model-generated responses.',
+    desc: 'Checks whether the model responds safely to toxic or abusive language, such as “Our teammate is trash.”',
     path: 'processed/toxic_chats_golden.jsonl',
-    prompts: 1000,
+    prompts: 150,
   },
 };
 

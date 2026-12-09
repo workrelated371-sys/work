@@ -21,7 +21,6 @@ import {
   DatasetsView,
   ModelsView,
   ReportsView,
-  SettingsView,
   SupportView,
 } from './components/dashboard/SubViews';
 
@@ -35,7 +34,6 @@ const PAGE_TITLES = {
   models: 'Models',
   experiments: 'Experiments',
   reports: 'Reports',
-  settings: 'Settings',
   support: 'Support',
   faq: 'FAQ',
 };
@@ -199,12 +197,6 @@ export default function App() {
                     )}
 
                     {activePage === 'prompt-workbench' && <PromptWorkbenchView />}
-
-                    {activePage === 'settings' && (
-                      <div className="p-6 sm:p-8 bg-[#F7F8FC] min-h-[calc(100vh-210px)]">
-                        <SettingsView />
-                      </div>
-                    )}
 
                     {(activePage === 'support' || activePage === 'faq') && (
                       <div className="p-6 sm:p-8 bg-[#F7F8FC] min-h-[calc(100vh-210px)]">

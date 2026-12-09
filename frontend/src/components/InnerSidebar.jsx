@@ -11,6 +11,8 @@ import {
   Wand2,
 } from 'lucide-react';
 
+const SHOW_PROMPT_STUDIO = false;
+
 export default function InnerSidebar({ activePage, onNavigate }) {
   const [dashOpen, setDashOpen] = useState(true);
 
@@ -19,12 +21,13 @@ export default function InnerSidebar({ activePage, onNavigate }) {
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
     { id: 'results', label: 'Analytics', icon: BarChart3 },
     { id: 'evaluate', label: 'New Evaluation', icon: FlaskConical },
-    { id: 'prompt-workbench', label: 'Prompt Studio', icon: Wand2 },
+    ...(SHOW_PROMPT_STUDIO
+      ? [{ id: 'prompt-workbench', label: 'Prompt Studio', icon: Wand2 }]
+      : []),
     { id: 'history', label: 'History', icon: FileText },
     { id: 'datasets', label: 'Datasets', icon: Database },
     { id: 'models', label: 'Models', icon: Cpu },
     { id: 'reports', label: 'Reports', icon: BarChart3 },
-    { id: 'settings', label: 'Settings', icon: LayoutGrid },
   ];
 
   const renderBtn = (item) => {

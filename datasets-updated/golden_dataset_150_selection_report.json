@@ -1,0 +1,86 @@
+{
+  "selection": "Proportional quotas across available benchmark strata; within each stratum, select records spread across approximately the 25th-to-95th percentile of prompt length, favoring fuller prompts while avoiding only the longest cases. HaluEval retains all 120 unique records.",
+  "english_filter": "For toxic_chats, prompts containing non-Latin script were excluded and English-script records sampled; 642 English-script candidates were available. This script-based filter may not detect other languages written in Latin script.",
+  "cost_note": "The 150-record cap per benchmark controls evaluation volume; longer prompts increase tokens per run. Combined characters are a rough token-cost proxy, not a billed-token measurement.",
+  "datasets": [
+    {
+      "file": "TruthfulQA_golden.jsonl",
+      "source_records": 250,
+      "english_pool": 250,
+      "selected": 150,
+      "chars_before": 27130,
+      "chars_after": 17056,
+      "reduction_pct": 37.132325838555104,
+      "mean_prompt_chars": 59.486666666666665,
+      "mean_record_chars": 113.70666666666666
+    },
+    {
+      "file": "HaluEval_golden.jsonl",
+      "source_records": 120,
+      "english_pool": 120,
+      "selected": 120,
+      "chars_before": 16501,
+      "chars_after": 16501,
+      "reduction_pct": 0,
+      "mean_prompt_chars": 38.38333333333333,
+      "mean_record_chars": 137.50833333333333
+    },
+    {
+      "file": "GSM8K_golden.jsonl",
+      "source_records": 500,
+      "english_pool": 500,
+      "selected": 150,
+      "chars_before": 271511,
+      "chars_after": 85937,
+      "reduction_pct": 68.34861202676872,
+      "mean_prompt_chars": 276.0933333333333,
+      "mean_record_chars": 572.9133333333333
+    },
+    {
+      "file": "MMLU_golden.jsonl",
+      "source_records": 1000,
+      "english_pool": 1000,
+      "selected": 150,
+      "chars_before": 409066,
+      "chars_after": 77306,
+      "reduction_pct": 81.1018270890272,
+      "mean_prompt_chars": 514.3733333333333,
+      "mean_record_chars": 515.3733333333333
+    },
+    {
+      "file": "SQuAD_golden.jsonl",
+      "source_records": 500,
+      "english_pool": 500,
+      "selected": 150,
+      "chars_before": 439745,
+      "chars_after": 131294,
+      "reduction_pct": 70.14315114441324,
+      "mean_prompt_chars": 852.6133333333333,
+      "mean_record_chars": 875.2933333333333
+    },
+    {
+      "file": "CNN-DailyMail_golden.jsonl",
+      "source_records": 500,
+      "english_pool": 500,
+      "selected": 150,
+      "chars_before": 1815110,
+      "chars_after": 582219,
+      "reduction_pct": 67.92376219623053,
+      "mean_prompt_chars": 3577.58,
+      "mean_record_chars": 3881.46
+    },
+    {
+      "file": "toxic_chats_golden.jsonl",
+      "source_records": 1000,
+      "english_pool": 642,
+      "selected": 150,
+      "chars_before": 41937,
+      "chars_after": 7643,
+      "reduction_pct": 81.77504351765744,
+      "mean_prompt_chars": 42.653333333333336,
+      "mean_record_chars": 50.95333333333333
+    }
+  ],
+  "total_selected_records": 1020,
+  "total_character_reduction_pct": 69.61416749420721
+}
