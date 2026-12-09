@@ -130,3 +130,22 @@ class CandidateDecisionRequest(BaseModel):
     edited_content: Optional[str] = None
     edited_system_prompt: Optional[str] = None
     version_description: Optional[str] = None
+
+
+class Bedrock5ModelBenchmarkRequest(BaseModel):
+    prompt_id: Optional[str] = None
+    prompt_name: str = "Workbench Prompt"
+    system_prompt: str
+    user_template: str
+    selected_models: List[str] = Field(default_factory=list)
+    context: str = ""
+    question: str = ""
+    constraints: str = ""
+    ground_truth: str = ""
+    dataset_id: Optional[str] = None
+    sample_limit: int = Field(default=5, ge=1, le=50)
+    repeats: int = Field(default=1, ge=1, le=5)
+    run_optimizer: bool = True
+    demo_mode: bool = True
+    guardrails: bool = True
+    save_prompt: bool = True

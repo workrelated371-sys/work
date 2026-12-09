@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from backend.app.core.security import RequestContext, get_request_context
 from backend.app.schemas.optimization import (
     OPTIMIZATION_OBJECTIVES,
+    Bedrock5ModelBenchmarkRequest,
     CandidateDecisionRequest,
     OptimizationCandidate,
     OptimizationJob,
@@ -74,3 +75,22 @@ def decide_optimization_candidate(
         )
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
+
+
+@router.post("/benchmark-5-models")
+def benchmark_and_optimize_5_models(
+    payload: Bedrock5ModelBenchmarkRequest,
+    ctx: RequestContext = Depends(get_request_context),
+):
+    """
+    Runs the exact same prompt across up to 5 AWS Bedrock models, optionally runs the
+    Advanced Prompt Optimizer (v1 -> v2), grades with Claude Haiku 4.5, and returns the winning model.
+    """
+    try:
+        return prompt_optimization_service.benchmark_and_optimize_5_models(
+            payload, tenant_id=ctx.tenant_id, actor=ctx.user_id
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"5-model benchmark failed: {str(e)}")

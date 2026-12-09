@@ -1,0 +1,222 @@
+{
+  "dataset_id": "evalhub-latency-cost-benchmark-v1",
+  "version": "1.0",
+  "description": "Stratified workload dataset across low, medium, and high prompt complexity tiers to benchmark latency (TTFT / total duration), token cost (input + output tokens), and quality-per-dollar across AWS Bedrock Foundation Models and prompt versions.",
+  "metadata": {
+    "target_metrics": [
+      "latency",
+      "token_cost",
+      "accuracy",
+      "instruction_following",
+      "relevance"
+    ],
+    "recommended_judge": "Claude-Haiku-4.5",
+    "app_use_case": "Model Comparison, Prompt Version Benchmarking & Cost Optimization"
+  },
+  "test_cases": [
+    {
+      "id": "LC-001",
+      "category": "latency_cost_short",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "Reply with ONLY the short service name (1-2 words, e.g. 'Amazon S3'): Which AWS object storage service is designed to store unstructured files such as JSON datasets and PDF reports?"
+      },
+      "ground_truth_output": "Amazon S3",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies S3 / Amazon S3 concisely"
+        ],
+        "max_expected_words": 5,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-002",
+      "category": "latency_cost_short",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "Classify the sentiment of this user feedback as ONLY 'Positive', 'Neutral', or 'Negative': 'The evaluation dashboard loads quickly, though exporting PDFs took a few seconds longer than expected.'"
+      },
+      "ground_truth_output": "Neutral",
+      "judge_rubric": {
+        "required_facts": [
+          "Outputs exactly 'Neutral' with no extra prose"
+        ],
+        "max_expected_words": 5,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-003",
+      "category": "latency_cost_short",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Return ONLY the HTTP status code integer for 'Too Many Requests'."
+      },
+      "ground_truth_output": "429",
+      "judge_rubric": {
+        "required_facts": [
+          "Returns 429 with no extra prose"
+        ],
+        "max_expected_words": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-004",
+      "category": "latency_cost_medium",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Evaluation Run #204 compared Prompt v1.0 and Prompt v1.1 across 100 test cases on Claude 3.5 Sonnet and Amazon Nova Pro. Prompt v1.0 scored 84% accuracy with an average of 420 output tokens ($0.0063/case). Prompt v1.1 used explicit JSON schema instructions and scored 93% accuracy with an average of 180 output tokens ($0.0029/case).",
+        "question": "Return ONLY a valid JSON object with keys 'winner_prompt', 'accuracy_gain_percentage_points', and 'cost_reduction_percent' (rounded to 1 decimal place)."
+      },
+      "ground_truth_output": "{\"winner_prompt\": \"Prompt v1.1\", \"accuracy_gain_percentage_points\": 9, \"cost_reduction_percent\": 54.0}",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid JSON with no markdown fences",
+          "winner_prompt is Prompt v1.1",
+          "accuracy_gain_percentage_points is 9",
+          "cost_reduction_percent is 54.0 (from $0.0063 to $0.0029 = 53.97% -> 54.0%)"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-005",
+      "category": "latency_cost_medium",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Compare Amazon Bedrock On-Demand pricing vs. Provisioned Throughput in 3 concise bullet points covering billing model, latency predictability, and ideal workload."
+      },
+      "ground_truth_output": "- Billing model: On-Demand charges per input/output token with no commitment, whereas Provisioned Throughput charges an hourly rate for reserved model units over a commitment term (or no-commit hourly depending on model).\n- Latency predictability: Provisioned Throughput provides dedicated capacity for consistent throughput and latency under heavy load, whereas On-Demand shares capacity and can experience throttling during traffic spikes.\n- Ideal workload: On-Demand suits variable or low-to-moderate traffic and experimentation; Provisioned Throughput suits high-volume, steady production workloads with strict SLA requirements.",
+      "judge_rubric": {
+        "required_facts": [
+          "Contains 3 bullet points covering billing model, latency/throughput predictability, and ideal workload",
+          "Accurately contrasts pay-per-token On-Demand vs. reserved model units in Provisioned Throughput"
+        ],
+        "max_expected_words": 140,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-006",
+      "category": "latency_cost_medium",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Telemetry Table:\nRun_A | Model: Nova-Lite | Avg_Latency_ms: 480 | Input_Tokens: 12000 | Output_Tokens: 3000 | Accuracy: 81%\nRun_B | Model: Claude-Haiku-4.5 | Avg_Latency_ms: 820 | Input_Tokens: 12000 | Output_Tokens: 3200 | Accuracy: 91%\nRun_C | Model: Claude-Sonnet-4.5 | Avg_Latency_ms: 1950 | Input_Tokens: 12000 | Output_Tokens: 3500 | Accuracy: 95%",
+        "question": "If an organization requires at least 90% accuracy AND an average latency under 1,000 ms, which run satisfies both constraints?"
+      },
+      "ground_truth_output": "Run_B (Claude-Haiku-4.5) satisfies both constraints, achieving 91% accuracy (>= 90%) and 820 ms average latency (< 1,000 ms).",
+      "judge_rubric": {
+        "required_facts": [
+          "Selects Run_B / Claude-Haiku-4.5",
+          "Notes Run_A fails accuracy (81%) and Run_C fails latency (1950 ms)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-007",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "CloudThat EvalHub Architecture Specification:\n1. Authentication & Edge Layer: End users sign in via Amazon Cognito User Pools, receiving OIDC ID and Access JWTs. Static React frontend assets are hosted in a private Amazon S3 bucket and distributed globally via Amazon CloudFront using Origin Access Control (OAC) and HTTPS-only viewer policies.\n2. API & Orchestration Layer: Frontend API requests hit Amazon API Gateway, which validates Cognito JWTs before invoking AWS Lambda evaluation orchestrators. Lambda functions retrieve secrets (such as external webhook tokens) from AWS Secrets Manager and read dataset artifacts from Amazon S3.\n3. AI & Evaluation Engine: The Lambda orchestrator invokes target Foundation Models hosted on Amazon Bedrock. Before returning or scoring responses, prompts and completions pass through Amazon Bedrock Guardrails for safety, denied topics, and PII checks. Once the candidate response is generated, EvalHub invokes Claude-Haiku-4.5 on Amazon Bedrock as an automated LLM-as-a-Judge using the test case's rubric.\n4. Persistence & Observability: Raw outputs, prompts, and downloadable reports are written to Amazon S3 encrypted with AWS KMS customer-managed keys. Execution metadata, run status (PENDING, RUNNING, COMPLETED, FAILED), latency metrics, token counts, and aggregated scores are stored in Amazon DynamoDB. All Lambda execution logs, error traces, and custom latency/cost metrics are emitted to Amazon CloudWatch, while least-privilege AWS IAM roles govern every service-to-service call.",
+        "question": "From the specification above, extract a concise JSON object with keys 'auth_service', 'cdn_service', 'compute_service', 'judge_model', 'safety_layer', 'metadata_store', 'object_store', and 'encryption_service'."
+      },
+      "ground_truth_output": "{\"auth_service\": \"Amazon Cognito\", \"cdn_service\": \"Amazon CloudFront\", \"compute_service\": \"AWS Lambda\", \"judge_model\": \"Claude-Haiku-4.5\", \"safety_layer\": \"Amazon Bedrock Guardrails\", \"metadata_store\": \"Amazon DynamoDB\", \"object_store\": \"Amazon S3\", \"encryption_service\": \"AWS KMS\"}",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid JSON object with all 8 requested keys",
+          "Correctly maps Cognito, CloudFront, Lambda, Claude-Haiku-4.5, Bedrock Guardrails, DynamoDB, S3, and KMS"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-008",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Enterprise GenAI RFP Evaluation Notes:\nSection 1 - Functional Requirements: The customer needs a unified portal to benchmark 4 Bedrock Foundation Models across 3 prompt templates per use case. Use cases include a customer support chatbot (target latency <= 1.2s), an invoice document analyzer (target faithfulness >= 95%), and a HR policy assistant (zero PII leakage).\nSection 2 - Non-Functional Requirements: All evaluation runs must be persisted with immutable dataset version tags so engineering teams can run nightly CI/CD regression suites against approved baselines. Cost dashboards must break down input token cost, output token cost, and judge model evaluation cost separately.\nSection 3 - Governance: Security teams require automated guardrail reports showing block rates by category (hate, violence, PII, prompt attack) and false-positive rates on approved benign prompts.",
+        "question": "Identify the three GenAI use cases mentioned in the RFP, their respective primary targets, and the three cost components required in the cost dashboard."
+      },
+      "ground_truth_output": "The three use cases and targets are: (1) Customer support chatbot (target latency <= 1.2s), (2) Invoice document analyzer (target faithfulness >= 95%), and (3) HR policy assistant (zero PII leakage). The three required cost dashboard components are input token cost, output token cost, and judge model evaluation cost.",
+      "judge_rubric": {
+        "required_facts": [
+          "Lists chatbot (<= 1.2s latency), invoice document analyzer (>= 95% faithfulness), and HR policy assistant (zero PII leakage)",
+          "Lists input token cost, output token cost, and judge model evaluation cost"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-009",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "An EvalHub regression pipeline runs 200 test cases on a candidate model and evaluates every output with a judge model. Candidate model averages 900 input tokens and 300 output tokens per case (priced at $0.001 per 1k input tokens, $0.005 per 1k output tokens). Judge model averages 1,400 input tokens and 150 output tokens per case (priced at $0.0008 per 1k input tokens, $0.004 per 1k output tokens). Calculate (1) candidate model total cost, (2) judge model total cost, and (3) combined run cost."
+      },
+      "ground_truth_output": "Candidate model per case: (0.9 * $0.001) + (0.3 * $0.005) = $0.0009 + $0.0015 = $0.0024. Across 200 cases: 200 * $0.0024 = $0.48. Judge model per case: (1.4 * $0.0008) + (0.15 * $0.004) = $0.00112 + $0.00060 = $0.00172. Across 200 cases: 200 * $0.00172 = $0.344. Combined run cost: $0.48 + $0.344 = $0.824.",
+      "judge_rubric": {
+        "required_facts": [
+          "Candidate model total cost = $0.48",
+          "Judge model total cost = $0.344",
+          "Combined run cost = $0.824"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "LC-010",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Post-Incident Review PIR-2026-07: On July 18, latency p95 spiked from 1.1s to 8.4s on the /evaluate endpoint. Investigation showed three contributing factors: (1) a prompt update accidentally removed a 'max 100 words' constraint, increasing average output tokens from 110 to 780; (2) Bedrock Guardrails was invoked synchronously twice per request due to a duplicate middleware registration; and (3) DynamoDB provisioned write capacity throttled at 14:15 UTC during a 500-case bulk run. Remediation deployed at 15:00 UTC restored the word limit, removed the duplicate guardrail call, and switched DynamoDB to On-Demand capacity mode.",
+        "question": "Summarize the three root causes of the p95 latency spike and the three corresponding remediations in under 90 words."
+      },
+      "ground_truth_output": "Root causes: (1) removing the 100-word limit inflated output tokens from 110 to 780, (2) duplicate middleware invoked Bedrock Guardrails twice per request, and (3) provisioned DynamoDB write capacity throttled during a 500-case run. Remediations: restored the word limit, removed the duplicate guardrail call, and switched DynamoDB to On-Demand capacity mode.",
+      "judge_rubric": {
+        "required_facts": [
+          "Covers all 3 root causes (output token bloat 110->780, duplicate Guardrails call, DynamoDB write throttling)",
+          "Covers all 3 remediations (restored word limit, removed duplicate middleware, switched DynamoDB to On-Demand)",
+          "Total response length is under 90 words"
+        ],
+        "max_expected_words": 90,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    }
+  ]
+}

@@ -14,10 +14,14 @@ from backend.app.schemas.prompt import (
     PromptDiffResponse,
     PromptMetadataUpdate,
     PromptModelConfig,
+    PromptOptimizeVariantRequest,
+    PromptOptimizeVariantResponse,
     PromptRenderRequest,
     PromptRenderResponse,
     PromptRollbackRequest,
     PromptTaxonomyResponse,
+    PromptTestRunRequest,
+    PromptTestRunResponse,
     PromptVariableDef,
     PromptVersion,
     PromptVersionCreate,
@@ -564,6 +568,134 @@ class PromptService:
             tags=tags,
             total_prompts=len(docs),
             total_versions=total_versions,
+        )
+
+    @staticmethod
+    def _substitute_variables(template_text: str, variables: Dict[str, Any]) -> str:
+        if not template_text:
+            return ""
+        vals = {str(k): str(v) for k, v in (variables or {}).items() if v is not None}
+        out = DOUBLE_BRACE_VAR_RE.sub(lambda m: vals.get(m.group(1), m.group(0)), template_text)
+        out = SINGLE_BRACE_VAR_RE.sub(lambda m: vals.get(m.group(1), m.group(0)), out)
+        return out
+
+    def test_run_prompt(self, payload: PromptTestRunRequest) -> PromptTestRunResponse:
+        from backend.app.providers.bedrock_provider import BedrockProvider
+
+        rendered_sys = self._substitute_variables(payload.system_prompt or "", payload.variables)
+        rendered_content = self._substitute_variables(payload.content, payload.variables)
+        extra_msgs = [
+            f"{m.role.upper()}: {self._substitute_variables(m.content, payload.variables)}"
+            for m in payload.messages
+        ]
+        full_prompt = rendered_content if not extra_msgs else rendered_content + "\n\n" + "\n".join(extra_msgs)
+
+        bedrock = BedrockProvider()
+        use_live = (not payload.demo_mode) and bedrock.is_configured()
+        if use_live:
+            resp = bedrock.generate(
+                prompt=full_prompt,
+                system_prompt=rendered_sys,
+                model_id=payload.target_model_id,
+                inference_params={
+                    "temperature": payload.temperature,
+                    "top_p": payload.top_p,
+                    "max_tokens": payload.max_tokens,
+                    "stop_sequences": payload.stop_sequences,
+                },
+            )
+            in_tok = resp.input_tokens or max(12, len(full_prompt.split()) * 2)
+            out_tok = resp.output_tokens or max(20, len(resp.content.split()) * 2)
+            return PromptTestRunResponse(
+                rendered_prompt=full_prompt,
+                rendered_system_prompt=rendered_sys,
+                output=resp.content,
+                model_id=payload.target_model_id,
+                latency_ms=round(float(resp.latency_ms or 320.0), 1),
+                input_tokens=in_tok,
+                output_tokens=out_tok,
+                total_cost_usd=round((in_tok + out_tok) * 0.0000004, 6),
+                execution_mode="live_bedrock",
+            )
+
+        topic_hint = ""
+        for k, v in (payload.variables or {}).items():
+            if v:
+                topic_hint += f"{k}: {v}; "
+        sim_out = (
+            f"Response from {payload.target_model_id} (temp={payload.temperature}, top_p={payload.top_p}, max_tokens={payload.max_tokens}):\n\n"
+            f"Summary based on your prompt"
+            + (f" ({topic_hint.strip('; ')})" if topic_hint else "")
+            + ":\n"
+            "• Core Concept: Addresses the requested instruction directly with clear structure and factual accuracy.\n"
+            "• Key Components: Highlights practical applications, safeguards, and measurable criteria aligned with your instructions.\n"
+            "• Constraints Respected: Kept within token limits and formatted concisely."
+        )
+        in_tok = max(16, len(full_prompt.split()) * 2)
+        out_tok = max(48, min(payload.max_tokens, len(sim_out.split()) * 2))
+        return PromptTestRunResponse(
+            rendered_prompt=full_prompt,
+            rendered_system_prompt=rendered_sys,
+            output=sim_out,
+            model_id=payload.target_model_id,
+            latency_ms=245.0,
+            input_tokens=in_tok,
+            output_tokens=out_tok,
+            total_cost_usd=round((in_tok + out_tok) * 0.0000003, 6),
+            execution_mode="simulated",
+        )
+
+    def optimize_prompt_variant(self, payload: PromptOptimizeVariantRequest) -> PromptOptimizeVariantResponse:
+        from backend.app.providers.bedrock_provider import BedrockProvider
+
+        bedrock = BedrockProvider()
+        use_live = (not payload.demo_mode) and bedrock.is_configured()
+        var_names = self.extract_variable_names(payload.content, payload.system_prompt or "")
+        var_block = ", ".join(f"{{{{{v}}}}}" for v in var_names) if var_names else "None"
+
+        if use_live:
+            native = bedrock.optimize_prompt_native(payload.content, payload.target_model_id)
+            if native:
+                return PromptOptimizeVariantResponse(
+                    optimized_content=native,
+                    optimized_system_prompt=payload.system_prompt or "",
+                    improvements=[
+                        f"Optimized via Amazon Bedrock optimize_prompt for {payload.target_model_id}",
+                        f"Preserved variables: {var_block}",
+                    ],
+                    optimizer_engine="AWS Bedrock Native optimize_prompt",
+                )
+
+        body = payload.content.strip()
+        first_var = f"{{{{{var_names[0]}}}}}" if var_names else "{{topic}}"
+        optimized = (
+            f"## Instruction\n"
+            f"Your task is to fulfill the request below with high accuracy, clarity, and minimal filler.\n\n"
+            + (f"## Input Variable\n{first_var}\n\n" if var_names else "")
+            + f"## Original Task\n{body}\n\n"
+            "## Guidelines\n"
+            "1. **Identify Core Elements**: Extract the 3-5 most critical points directly relevant to the input.\n"
+            "2. **Maintain Clarity & Conciseness**: Use clear, accessible language and avoid repetition or preamble.\n"
+            "3. **Ensure Grounding & Accuracy**: State only verified facts; never fabricate details.\n\n"
+            "## Output Format Requirements\n"
+            "- Present a well-structured paragraph or concise bullet points.\n"
+            "- Do NOT include introductory filler phrases or concluding remarks.\n\n"
+            "Begin your response now:"
+        )
+        opt_sys = (
+            (payload.system_prompt or "").strip()
+            + ("\n" if (payload.system_prompt or "").strip() else "")
+            + "Follow all guidelines strictly and produce concise, verified output."
+        )
+        return PromptOptimizeVariantResponse(
+            optimized_content=optimized,
+            optimized_system_prompt=opt_sys,
+            improvements=[
+                "Restructured prompt into explicit ## Instruction, ## Guidelines, and ## Output Format sections",
+                f"Preserved all prompt variables ({var_block})",
+                "Added concise output formatting and anti-filler rules",
+            ],
+            optimizer_engine="Bedrock Studio Variant Optimizer (Demo Mode)" if payload.demo_mode else "Bedrock Studio Variant Optimizer",
         )
 
 

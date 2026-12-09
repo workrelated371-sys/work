@@ -8,10 +8,14 @@ from backend.app.schemas.prompt import (
     PromptDeleteResponse,
     PromptDiffResponse,
     PromptMetadataUpdate,
+    PromptOptimizeVariantRequest,
+    PromptOptimizeVariantResponse,
     PromptRenderRequest,
     PromptRenderResponse,
     PromptRollbackRequest,
     PromptTaxonomyResponse,
+    PromptTestRunRequest,
+    PromptTestRunResponse,
     PromptVersion,
     PromptVersionCreate,
 )
@@ -24,6 +28,24 @@ router = APIRouter(prefix="/prompts", tags=["prompts"])
 def get_prompt_taxonomy(ctx: RequestContext = Depends(get_request_context)):
     """Return distinct folders, categories, tags, and totals for the current tenant."""
     return prompt_service.get_taxonomy(ctx.tenant_id)
+
+
+@router.post("/test-run", response_model=PromptTestRunResponse)
+def test_run_prompt(payload: PromptTestRunRequest):
+    """Run a single prompt with variable substitution in the Prompt Builder Test Window."""
+    try:
+        return prompt_service.test_run_prompt(payload)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/optimize-variant", response_model=PromptOptimizeVariantResponse)
+def optimize_prompt_variant(payload: PromptOptimizeVariantRequest):
+    """Generate an optimized prompt variant preserving {{variable}} placeholders."""
+    try:
+        return prompt_service.optimize_prompt_variant(payload)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("", response_model=List[Prompt])

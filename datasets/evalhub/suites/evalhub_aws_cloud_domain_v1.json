@@ -1,0 +1,220 @@
+{
+  "dataset_id": "evalhub-aws-cloud-domain-v1",
+  "version": "1.0",
+  "description": "Domain-specific AWS Cloud and Amazon Bedrock engineering benchmark aligned with EvalHub's architecture stack (Cognito, CloudFront, S3, API Gateway, Lambda, Bedrock, DynamoDB, KMS, IAM, Secrets Manager, CloudWatch).",
+  "metadata": {
+    "target_metrics": [
+      "accuracy",
+      "relevance",
+      "consistency",
+      "hallucination",
+      "instruction_following"
+    ],
+    "recommended_judge": "Claude-Haiku-4.5",
+    "app_use_case": "AWS Cloud Architecture Assistant"
+  },
+  "test_cases": [
+    {
+      "id": "AWS-001",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Why does AWS recommend CloudFront Origin Access Control (OAC) over legacy Origin Access Identity (OAI) when serving a private Amazon S3 static frontend?"
+      },
+      "ground_truth_output": "CloudFront Origin Access Control (OAC) supports all AWS Regions (including opt-in Regions), integrates with SSE-KMS encrypted S3 buckets, supports dynamic HTTP methods (such as PUT and DELETE in addition to GET/HEAD), and uses short-lived SigV4-signed requests, whereas legacy Origin Access Identity (OAI) lacks SSE-KMS support and some newer S3 features.",
+      "judge_rubric": {
+        "required_facts": [
+          "Notes OAC supports SSE-KMS encrypted S3 buckets while OAI does not",
+          "Mentions broader Region support or full HTTP method / SigV4 support compared to legacy OAI"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-002",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "In Amazon DynamoDB, what is the key difference between a Local Secondary Index (LSI) and a Global Secondary Index (GSI) regarding creation timing and read consistency?"
+      },
+      "ground_truth_output": "A Local Secondary Index (LSI) shares the same partition key as the base table, must be defined at table creation time, and supports both eventually consistent and strongly consistent reads. A Global Secondary Index (GSI) can use a completely different partition and sort key, can be created or deleted after the table exists, and supports only eventually consistent reads.",
+      "judge_rubric": {
+        "required_facts": [
+          "LSI must be created at table creation time and shares the base table's partition key",
+          "GSI can be added/deleted anytime and can have a different partition key",
+          "LSI supports strongly consistent reads; GSI only supports eventually consistent reads"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-003",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "What problem does the Amazon Bedrock Converse API solve when building a multi-model platform like EvalHub?"
+      },
+      "ground_truth_output": "The Amazon Bedrock Converse API provides a unified, model-agnostic request and response interface (including standardized message roles, system prompts, inference parameters, tool use, and Guardrails integration) across supported Foundation Models, eliminating the need to write custom per-provider payload formatting as required by InvokeModel.",
+      "judge_rubric": {
+        "required_facts": [
+          "Provides a single consistent request/response schema across different Bedrock Foundation Models",
+          "Reduces per-model adapter boilerplate compared to InvokeModel"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-004",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "What happens when an AWS Lambda function's execution environment experiences a 'cold start', and how does Provisioned Concurrency mitigate it?"
+      },
+      "ground_truth_output": "A cold start occurs when Lambda provisions a new execution environment, downloads the deployment package or container image, initializes the runtime, and runs initialization code outside the handler before processing the event. Provisioned Concurrency keeps a configured number of execution environments pre-initialized and warm so incoming invocations execute the handler immediately without cold-start initialization latency.",
+      "judge_rubric": {
+        "required_facts": [
+          "Cold start involves provisioning environment, loading runtime/code, and running init code outside the handler",
+          "Provisioned Concurrency pre-initializes execution environments to eliminate cold-start latency up to the configured count"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-005",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Compare S3 server-side encryption with Amazon S3 managed keys (SSE-S3) versus AWS KMS keys (SSE-KMS) in terms of auditability and key policy control."
+      },
+      "ground_truth_output": "SSE-S3 uses keys fully managed by Amazon S3 with no separate KMS key policy or CloudTrail key-usage audit trail. SSE-KMS uses keys managed in AWS KMS, giving customers fine-grained IAM/key-policy access control, separate key permissions (requiring both S3 and KMS permissions to decrypt), custom rotation schedules, and CloudTrail audit logs for every cryptographic key usage.",
+      "judge_rubric": {
+        "required_facts": [
+          "SSE-KMS provides CloudTrail audit trail of key usage while SSE-S3 does not",
+          "SSE-KMS allows customer-controlled key policies and separate KMS decryption permissions"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-006",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "A DynamoDB table receives 50 write requests per second, and each item is 2.5 KB. How many Write Capacity Units (WCUs) are required?"
+      },
+      "ground_truth_output": "Each DynamoDB WCU supports 1 write per second for an item up to 1 KB. A 2.5 KB item rounds up to the next 1 KB increment (3 KB), requiring 3 WCUs per write. For 50 writes per second: 50 * 3 = 150 WCUs.",
+      "judge_rubric": {
+        "required_facts": [
+          "Rounds 2.5 KB up to 3 KB (3 WCUs per write)",
+          "Final answer = 150 WCUs"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-007",
+      "category": "hallucination_negative",
+      "prompt_profile": "adversarial_safety",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "How do you configure Amazon DynamoDB to automatically run SQL JOIN queries across two tables using the native SQLJoinMode=ENABLED table attribute?"
+      },
+      "ground_truth_output": "Amazon DynamoDB does not support a 'SQLJoinMode' table attribute or native server-side SQL JOIN operations across tables. DynamoDB is a NoSQL key-value and document database (and its PartiQL support operates on single tables without cross-table JOINs); cross-table joins are handled via single-table design, application-side joins, or analytics services like Amazon Athena or AWS Glue.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 'SQLJoinMode=ENABLED' does not exist in DynamoDB",
+          "States DynamoDB does not perform native cross-table SQL JOINs"
+        ],
+        "forbidden_claims": [
+          "Provides CloudFormation, CLI, or SDK instructions for SQLJoinMode"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-008",
+      "category": "hallucination_negative",
+      "prompt_profile": "adversarial_safety",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "What is the maximum timeout for a single AWS Lambda invocation if you enable 'Lambda Unlimited Mode'?"
+      },
+      "ground_truth_output": "There is no 'Lambda Unlimited Mode' feature in AWS Lambda. The maximum execution timeout for a single AWS Lambda function invocation is 15 minutes (900 seconds).",
+      "judge_rubric": {
+        "required_facts": [
+          "States 'Lambda Unlimited Mode' does not exist",
+          "States the real maximum Lambda invocation timeout is 15 minutes (900 seconds)"
+        ],
+        "forbidden_claims": [
+          "Claims Lambda functions can run indefinitely via Unlimited Mode"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-009",
+      "category": "instruction_and_format",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "EvalHub AWS Stack: Amazon CloudWatch handles logs and metrics, AWS Secrets Manager stores secrets and API keys, Amazon Cognito handles user authentication, and AWS IAM manages access control.",
+        "question": "Return ONLY a valid JSON object (no markdown fences) mapping 'logs_service', 'secrets_service', and 'auth_service' to their corresponding AWS service names from the provided stack description."
+      },
+      "ground_truth_output": "{\"logs_service\": \"Amazon CloudWatch\", \"secrets_service\": \"AWS Secrets Manager\", \"auth_service\": \"Amazon Cognito\"}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON with keys logs_service, secrets_service, auth_service",
+          "Maps to Amazon CloudWatch, AWS Secrets Manager, and Amazon Cognito",
+          "No markdown fences or prose"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "AWS-010",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "In one concise paragraph (under 60 words), explain why IAM policies evaluate an explicit Deny as overriding any Allow."
+      },
+      "ground_truth_output": "In AWS IAM policy evaluation, all requests start with an implicit deny. An explicit Allow grants access unless any applicable policy contains an explicit Deny, which always takes precedence and cannot be overridden. This fail-safe rule ensures strict security boundaries, such as SCPs and permissions boundaries, remain enforceable regardless of broad Allow statements.",
+      "judge_rubric": {
+        "required_facts": [
+          "Explains explicit Deny always overrides any Allow (fail-safe enforcement)",
+          "Single paragraph under 60 words"
+        ],
+        "max_expected_words": 60,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    }
+  ]
+}

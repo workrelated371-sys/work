@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'results', label: 'Analytics' },
   { id: 'evaluate', label: 'New Evaluation' },
+  { id: 'prompt-workbench', label: 'Prompt Studio' },
   { id: 'history', label: 'History' },
   { id: 'datasets', label: 'Datasets' },
   { id: 'models', label: 'Models' },

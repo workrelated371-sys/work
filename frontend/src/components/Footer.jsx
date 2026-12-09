@@ -2,6 +2,7 @@ export default function Footer({ onNavigate }) {
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'evaluate', label: 'New Evaluation' },
+    { id: 'prompt-workbench', label: 'Prompt Studio' },
     { id: 'results', label: 'Results' },
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'history', label: 'History' },

@@ -123,6 +123,8 @@ class Prompt(BaseModel):
     active_version_number: int
     latest_version_number: int
     is_deleted: bool = False
+    best_model: Optional[str] = None
+    best_score: Optional[float] = None
     created_by: str
     updated_by: str
     created_at: str
@@ -182,3 +184,42 @@ class PromptDeleteResponse(BaseModel):
     deleted: bool
     soft_deleted: bool
     message: str
+
+
+class PromptTestRunRequest(BaseModel):
+    content: str = Field(..., min_length=1)
+    system_prompt: Optional[str] = Field(default="")
+    messages: List[PromptMessage] = Field(default_factory=list)
+    variables: Dict[str, Any] = Field(default_factory=dict)
+    target_model_id: str = Field(default="amazon.nova-lite-v1:0")
+    temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    top_p: float = Field(default=0.9, ge=0.0, le=1.0)
+    max_tokens: int = Field(default=512, ge=1, le=8192)
+    stop_sequences: List[str] = Field(default_factory=list)
+    demo_mode: bool = True
+
+
+class PromptTestRunResponse(BaseModel):
+    rendered_prompt: str
+    rendered_system_prompt: str = ""
+    output: str
+    model_id: str
+    latency_ms: float
+    input_tokens: int
+    output_tokens: int
+    total_cost_usd: float
+    execution_mode: str
+
+
+class PromptOptimizeVariantRequest(BaseModel):
+    content: str = Field(..., min_length=1)
+    system_prompt: Optional[str] = Field(default="")
+    target_model_id: str = Field(default="amazon.nova-lite-v1:0")
+    demo_mode: bool = True
+
+
+class PromptOptimizeVariantResponse(BaseModel):
+    optimized_content: str
+    optimized_system_prompt: str = ""
+    improvements: List[str] = Field(default_factory=list)
+    optimizer_engine: str

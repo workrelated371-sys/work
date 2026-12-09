@@ -139,15 +139,60 @@ export const evalhubApi = {
   listGuardrailRuns: () => apiRequest('/guardrails/runs'),
 
   // Prompts, Prompt Evaluation & Optimization
-  listPrompts: () => apiRequest('/prompts'),
+  listPrompts: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return apiRequest(`/prompts${suffix}`);
+  },
+  getPrompt: (promptId) => apiRequest(`/prompts/${encodeURIComponent(promptId)}`),
   createPrompt: (payload) =>
     apiRequest('/prompts', { method: 'POST', body: JSON.stringify(payload) }),
+  updatePromptMetadata: (promptId, payload) =>
+    apiRequest(`/prompts/${encodeURIComponent(promptId)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deletePrompt: (promptId, force = false) =>
+    apiRequest(`/prompts/${encodeURIComponent(promptId)}?force=${force ? 'true' : 'false'}`, {
+      method: 'DELETE',
+    }),
+  listPromptVersions: (promptId) =>
+    apiRequest(`/prompts/${encodeURIComponent(promptId)}/versions`),
+  createPromptVersion: (promptId, payload) =>
+    apiRequest(`/prompts/${encodeURIComponent(promptId)}/versions`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  activatePromptVersion: (promptId, versionId) =>
+    apiRequest(
+      `/prompts/${encodeURIComponent(promptId)}/versions/${encodeURIComponent(versionId)}/activate`,
+      { method: 'POST' }
+    ),
+  testRunPrompt: (payload) =>
+    apiRequest('/prompts/test-run', { method: 'POST', body: JSON.stringify(payload) }),
+  optimizePromptVariant: (payload) =>
+    apiRequest('/prompts/optimize-variant', { method: 'POST', body: JSON.stringify(payload) }),
   runStaticPromptEvaluation: (payload) =>
     apiRequest('/prompt-evaluations/static', { method: 'POST', body: JSON.stringify(payload) }),
   runExecutionPromptEvaluation: (payload) =>
     apiRequest('/prompt-evaluations/execution', { method: 'POST', body: JSON.stringify(payload) }),
   createOptimizationJob: (payload) =>
-    apiRequest('/optimizations', { method: 'POST', body: JSON.stringify(payload) }),
+    apiRequest('/optimizations/jobs', { method: 'POST', body: JSON.stringify(payload) }),
+  listOptimizationJobs: (promptId = '') =>
+    apiRequest(`/optimizations/jobs${promptId ? `?prompt_id=${encodeURIComponent(promptId)}` : ''}`),
+  decideOptimizationCandidate: (jobId, candidateId, payload) =>
+    apiRequest(
+      `/optimizations/jobs/${encodeURIComponent(jobId)}/candidates/${encodeURIComponent(candidateId)}/decision`,
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+  benchmark5Models: (payload) =>
+    apiRequest('/optimizations/benchmark-5-models', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   // Orchestrator & Model Comparison
   getModelComparison: () => apiRequest('/orchestrator/model-comparison'),

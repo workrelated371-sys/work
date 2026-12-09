@@ -243,3 +243,32 @@ def test_reduce_tokens_objective_recommends_token_efficient_candidate():
     recommended = next(c for c in job.candidates if c.is_recommended)
     assert "[ULTRA_SHORT]" in recommended.prompt_content
     assert recommended.deltas_vs_baseline.token_delta < 0
+
+
+def test_5_model_bedrock_benchmark_and_optimizer_flow():
+    ctx = RequestContext(tenant_id="tenant-5m", user_id="studio-tester")
+    from backend.app.schemas.optimization import Bedrock5ModelBenchmarkRequest
+    svc = PromptOptimizationService(client=FakeOptimizerClient())
+    res = svc.benchmark_and_optimize_5_models(
+        Bedrock5ModelBenchmarkRequest(
+            prompt_name="Bedrock 5-Model Studio Test",
+            system_prompt="You are an accurate AWS assistant.",
+            user_template="Context: {context}\nQuestion: {question}\nRules: {constraints}",
+            selected_models=["amazon-nova-lite", "mistral-7b", "deepseek-v3-1", "llama3-70b", "gpt-5-6-luna"],
+            context="Bedrock Guardrails blocks PII and prompt injections.",
+            question="What does Bedrock Guardrails block?",
+            constraints="Reply concisely.",
+            ground_truth="It blocks PII and prompt injections.",
+            repeats=1,
+            run_optimizer=True,
+            demo_mode=True,
+        ),
+        tenant_id=ctx.tenant_id,
+        actor=ctx.user_id,
+    )
+    assert len(res["ranked_models"]) == 5
+    assert res["winner_version"] == "v2 (Optimized)"
+    assert res["best_model"]["isBest"] is True
+    assert res["best_model"]["metrics"]["consistency_score"] is None
+    assert res["prompt_id"] is not None
+    assert res["saved_version_number"] == 2

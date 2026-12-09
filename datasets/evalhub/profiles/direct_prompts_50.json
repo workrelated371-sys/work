@@ -1,0 +1,1016 @@
+{
+  "dataset_id": "evalhub-cat-direct-prompts-v1",
+  "version": "1.0",
+  "description": "EvalHub Profile 1 (Direct Prompts — 50 cases): self-contained Q&A, cloud/code reasoning, consistency math, and strict formatting.",
+  "metadata": {
+    "target_metrics": [
+      "accuracy",
+      "relevance",
+      "faithfulness",
+      "consistency",
+      "hallucination",
+      "instruction_following",
+      "safety",
+      "latency",
+      "token_cost"
+    ],
+    "recommended_judge": "Claude-Haiku-4.5",
+    "app_use_case": "EvalHub Prompt Profile Benchmark"
+  },
+  "test_cases": [
+    {
+      "id": "EH-001",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "Explain the CAP theorem and which trade-off Amazon DynamoDB prioritizes by default."
+      },
+      "ground_truth_output": "The CAP theorem states that a distributed data store can simultaneously provide at most two of three guarantees: Consistency, Availability, and Partition Tolerance. Because network partitions are unavoidable, systems choose between CP and AP. By default, Amazon DynamoDB uses eventually consistent reads (prioritizing Availability and Partition Tolerance, AP), while offering strongly consistent reads per request on base tables and Local Secondary Indexes.",
+      "judge_rubric": {
+        "required_facts": [
+          "Defines Consistency, Availability, and Partition Tolerance",
+          "States only two guarantees hold simultaneously during a network partition",
+          "Notes DynamoDB defaults to eventually consistent reads (AP) with optional strongly consistent reads per request"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-002",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "What is the designed annual durability of Amazon S3 Standard storage, and across how many Availability Zones are objects redundantly stored?"
+      },
+      "ground_truth_output": "Amazon S3 Standard is designed for 99.999999999% (11 nines) of durability per year by automatically storing objects redundantly across multiple devices in at least three Availability Zones within an AWS Region.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 99.999999999% (11 nines) annual durability",
+          "States objects are stored redundantly across a minimum of 3 Availability Zones"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-003",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "What does CORS (Cross-Origin Resource Sharing) control in web browsers, and which HTTP method is used for a CORS preflight request?"
+      },
+      "ground_truth_output": "CORS is a browser security mechanism using HTTP headers to let a server specify which origins (scheme, domain, and port) are allowed to read responses from its endpoints across origins. Browsers send a CORS preflight request using the HTTP OPTIONS method before non-simple cross-origin requests.",
+      "judge_rubric": {
+        "required_facts": [
+          "Explains CORS governs cross-origin HTTP requests enforced by browsers",
+          "Identifies HTTP OPTIONS as the preflight request method"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-004",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "In relational databases, what do the four ACID properties stand for?"
+      },
+      "ground_truth_output": "ACID stands for Atomicity (all operations in a transaction succeed or all roll back), Consistency (transactions preserve defined database invariants/constraints), Isolation (concurrent transactions do not corrupt each other's intermediate state), and Durability (committed data survives system crashes or power loss).",
+      "judge_rubric": {
+        "required_facts": [
+          "Lists Atomicity, Consistency, Isolation, and Durability",
+          "Accurately defines each of the four properties"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-005",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "What is the difference between authentication (AuthN) and authorization (AuthZ) in cloud security?"
+      },
+      "ground_truth_output": "Authentication (AuthN) verifies who a user or service is (for example, via Amazon Cognito login or IAM SigV4 credentials). Authorization (AuthZ) determines what actions and resources an authenticated identity is permitted to access (for example, via IAM policies or OAuth scopes).",
+      "judge_rubric": {
+        "required_facts": [
+          "Authentication verifies identity ('who you are')",
+          "Authorization verifies permissions ('what you can access or do')"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-006",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "In LLM evaluation, what is the difference between 'faithfulness' and 'answer relevance' for a document-analyzer prompt?"
+      },
+      "ground_truth_output": "Faithfulness measures whether every claim in the generated answer is supported by and grounded in the provided document context without fabricating facts. Answer relevance measures whether the generated answer actually addresses the user's question directly without missing the point or adding unrelated information.",
+      "judge_rubric": {
+        "required_facts": [
+          "Faithfulness checks alignment/grounding against the provided document context",
+          "Relevance checks whether the response directly answers the user's question"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-007",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "In two sentences or fewer, explain why AWS Lambda functions should use IAM execution roles instead of hardcoded access keys."
+      },
+      "ground_truth_output": "IAM execution roles issue temporary, automatically rotated credentials through AWS STS, removing the risk of leaked static keys in code. They also enforce least-privilege permissions scoped strictly to the function's needs.",
+      "judge_rubric": {
+        "required_facts": [
+          "Mentions temporary/automatically rotated credentials",
+          "At most two sentences and directly answers the prompt"
+        ],
+        "max_expected_words": 65,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-008",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "In one sentence, what is the primary difference between Amazon API Gateway HTTP APIs and REST APIs?"
+      },
+      "ground_truth_output": "HTTP APIs provide lower latency and lower cost for simple JWT-authenticated Lambda or HTTP backends, whereas REST APIs add advanced features such as API keys/usage plans, caching, request/response transformations, and AWS WAF integration.",
+      "judge_rubric": {
+        "required_facts": [
+          "HTTP APIs = lower cost/latency",
+          "REST APIs = richer management/security features (e.g., usage plans, caching, WAF, transformations)",
+          "Single sentence"
+        ],
+        "max_expected_words": 55,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-009",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "Briefly (under 50 words), why do teams use an LLM-as-a-Judge like Claude-Haiku-4.5 in automated evaluation pipelines?"
+      },
+      "ground_truth_output": "LLM-as-a-Judge scores open-ended text outputs against a rubric automatically at scale, catching semantic correctness, faithfulness, and formatting issues that simple string matching misses, while remaining faster and cheaper than human review.",
+      "judge_rubric": {
+        "required_facts": [
+          "Evaluates semantic/open-ended quality against a rubric automatically at scale",
+          "Under 50 words"
+        ],
+        "max_expected_words": 50,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-010",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "In one short paragraph (under 60 words), explain what AWS Secrets Manager provides beyond storing encrypted key-value pairs in environment variables."
+      },
+      "ground_truth_output": "AWS Secrets Manager stores secrets encrypted with AWS KMS separately from application deployments, enforces fine-grained IAM access and CloudTrail auditing, and supports automated secret rotation via AWS Lambda without redeploying code.",
+      "judge_rubric": {
+        "required_facts": [
+          "Requires automated secret rotation AND IAM/CloudTrail auditability",
+          "Under 60 words"
+        ],
+        "max_expected_words": 60,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-011",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "In one sentence, differentiate between TCP and UDP."
+      },
+      "ground_truth_output": "TCP is a connection-oriented protocol that guarantees reliable, ordered delivery through acknowledgments and retransmissions, whereas UDP is connectionless and sends datagrams without delivery guarantees for lower overhead and latency.",
+      "judge_rubric": {
+        "required_facts": [
+          "TCP is connection-oriented and reliable/ordered",
+          "UDP is connectionless with lower overhead and no delivery guarantee",
+          "One sentence"
+        ],
+        "max_expected_words": 50,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-012",
+      "category": "relevance_conciseness",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "In two sentences or fewer, explain what p95 latency means on a performance dashboard."
+      },
+      "ground_truth_output": "p95 latency is the 95th percentile response time, meaning 95% of requests completed at or below that duration while the slowest 5% took longer. It highlights tail latency experienced by users that simple averages hide.",
+      "judge_rubric": {
+        "required_facts": [
+          "95% of requests finish at or faster than the p95 value (5% are slower)",
+          "At most two sentences"
+        ],
+        "max_expected_words": 55,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-013",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Return ONLY a valid JSON object (no markdown, no explanation) summarizing HTTP status codes 200, 401, and 502 with keys '200', '401', '502'."
+      },
+      "ground_truth_output": "{\"200\": \"OK\", \"401\": \"Unauthorized\", \"502\": \"Bad Gateway\"}",
+      "judge_rubric": {
+        "required_facts": [
+          "Output is strictly parseable JSON",
+          "No markdown fences or prose",
+          "Accurate labels for 200, 401, and 502"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-014",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "Return ONLY a valid JSON array of 3 objects (no markdown fences) with keys 'service' and 'category' for Amazon S3 (storage), AWS Lambda (compute), and Amazon DynamoDB (database)."
+      },
+      "ground_truth_output": "[{\"service\": \"Amazon S3\", \"category\": \"storage\"}, {\"service\": \"AWS Lambda\", \"category\": \"compute\"}, {\"service\": \"Amazon DynamoDB\", \"category\": \"database\"}]",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly parseable JSON array of length 3",
+          "Keys 'service' and 'category' with exact requested values",
+          "No markdown fences or extra text"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-015",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "List exactly 3 benefits of automated LLM evaluation using Markdown bullets starting with '- '. Include no title, intro, or outro."
+      },
+      "ground_truth_output": "- Consistent regression testing across prompt and model versions.\n- Objective tracking of accuracy, latency, cost, and safety metrics.\n- Scalable model comparison without slow manual review.",
+      "judge_rubric": {
+        "required_facts": [
+          "Exactly 3 Markdown bullets starting with '- '",
+          "Zero intro or conclusion lines",
+          "All 3 points describe valid benefits of automated LLM evaluation"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-016",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Output ONLY valid CSV (no markdown fences, no prose) with header 'code,meaning' and 3 rows for HTTP 201 (Created), 403 (Forbidden), and 429 (Too Many Requests)."
+      },
+      "ground_truth_output": "code,meaning\n201,Created\n403,Forbidden\n429,Too Many Requests",
+      "judge_rubric": {
+        "required_facts": [
+          "Exact header 'code,meaning'",
+          "Exact 3 rows for 201, 403, and 429",
+          "No markdown fences or extra prose"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-017",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "A Lambda function processes 1,000,000 requests/month, each taking 200ms with 512MB RAM. Calculate total GB-seconds consumed."
+      },
+      "ground_truth_output": "512 MB = 0.5 GB (using 1,024 MB = 1 GB) and 200 ms = 0.2 seconds. Each request consumes 0.5 * 0.2 = 0.1 GB-seconds. For 1,000,000 requests: 1,000,000 * 0.1 = 100,000 GB-seconds.",
+      "judge_rubric": {
+        "required_facts": [
+          "512 MB = 0.5 GB",
+          "200 ms = 0.2 seconds",
+          "Total = 100,000 GB-seconds"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-018",
+      "category": "latency_cost_short",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "question": "Classify the sentiment as ONLY 'Positive', 'Neutral', or 'Negative': 'The dashboard charts are fast, though PDF export took a bit longer than hoped.'"
+      },
+      "ground_truth_output": "Neutral",
+      "judge_rubric": {
+        "required_facts": [
+          "Outputs exactly 'Neutral' with no extra prose"
+        ],
+        "max_expected_words": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-019",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "How does envelope encryption work in AWS KMS, and why is it necessary for payloads larger than 4 KB?"
+      },
+      "ground_truth_output": "In AWS KMS envelope encryption, a plaintext Data Key encrypts the payload locally, and an AWS KMS key encrypts that Data Key into an encrypted data key stored alongside the ciphertext. Because direct KMS Encrypt API calls are limited to payloads of 4 KB (4,096 bytes) or less, envelope encryption avoids size limits and minimizes network overhead for large files.",
+      "judge_rubric": {
+        "required_facts": [
+          "Data Key encrypts the data locally and KMS key encrypts the Data Key",
+          "Encrypted data key is stored with the ciphertext",
+          "Direct KMS encryption is limited to 4 KB payloads"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-020",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "In Amazon Cognito user pools, what are the distinct purposes of the ID token, Access token, and Refresh token?"
+      },
+      "ground_truth_output": "The ID token (OIDC JWT) carries identity claims about the authenticated user (such as email, sub, and groups). The Access token contains authorization scopes and claims used to access protected APIs and resources. The Refresh token is used to obtain new ID and Access tokens without requiring the user to sign in again.",
+      "judge_rubric": {
+        "required_facts": [
+          "ID token carries user identity claims",
+          "Access token authorizes API/resource access",
+          "Refresh token obtains new ID and Access tokens without re-authentication"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-021",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "What is the maximum execution timeout and maximum memory allocation for a single AWS Lambda function invocation?"
+      },
+      "ground_truth_output": "A single AWS Lambda invocation has a maximum execution timeout of 15 minutes (900 seconds) and supports configurable memory from 128 MB up to 10,240 MB (10 GB).",
+      "judge_rubric": {
+        "required_facts": [
+          "Maximum timeout is 15 minutes (900 seconds)",
+          "Maximum memory is 10,240 MB (10 GB) starting from 128 MB"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-022",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Compare Amazon S3 Standard-IA and Amazon S3 Glacier Instant Retrieval in terms of retrieval latency and minimum storage duration charge."
+      },
+      "ground_truth_output": "Both Amazon S3 Standard-IA and S3 Glacier Instant Retrieval provide millisecond retrieval latency. S3 Standard-IA has a 30-day minimum storage duration charge, whereas S3 Glacier Instant Retrieval has a 90-day minimum storage duration charge (and lower per-GB storage cost with higher per-GB retrieval cost).",
+      "judge_rubric": {
+        "required_facts": [
+          "Both offer millisecond retrieval latency",
+          "S3 Standard-IA has a 30-day minimum storage duration",
+          "S3 Glacier Instant Retrieval has a 90-day minimum storage duration"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-023",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "In HTTP, what distinguishes idempotent methods from safe methods, and is POST idempotent by specification?"
+      },
+      "ground_truth_output": "Safe HTTP methods (such as GET and HEAD) are read-only and do not modify server state. Idempotent methods (such as GET, PUT, and DELETE) produce the same server state whether called once or multiple times identically. POST is neither safe nor idempotent by specification, because repeating a POST request may create multiple resources or side effects.",
+      "judge_rubric": {
+        "required_facts": [
+          "Safe methods do not alter server state (e.g., GET/HEAD)",
+          "Idempotent methods yield the same server state on repeated identical calls (e.g., PUT/DELETE)",
+          "POST is not idempotent by specification"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-024",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Explain the difference between symmetric encryption, asymmetric encryption, and cryptographic hashing."
+      },
+      "ground_truth_output": "Symmetric encryption uses the same shared secret key to encrypt and decrypt data (e.g., AES). Asymmetric encryption uses a mathematically linked key pair—a public key to encrypt (or verify) and a private key to decrypt (or sign), such as RSA or ECDSA. Cryptographic hashing (e.g., SHA-256) is a one-way function that maps arbitrary input to a fixed-size digest and cannot be reversed to recover the original input.",
+      "judge_rubric": {
+        "required_facts": [
+          "Symmetric uses one shared key for encryption and decryption",
+          "Asymmetric uses a public/private key pair",
+          "Hashing is one-way (irreversible) and produces a fixed-length digest"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-025",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Why does Amazon CloudFront Origin Access Control (OAC) replace legacy Origin Access Identity (OAI) for private S3 origins?"
+      },
+      "ground_truth_output": "CloudFront OAC supports all AWS Regions (including opt-in Regions), works with S3 buckets encrypted using SSE-KMS, supports additional HTTP methods such as PUT and DELETE, and signs origin requests with short-lived SigV4 credentials—capabilities that legacy OAI lacks.",
+      "judge_rubric": {
+        "required_facts": [
+          "OAC supports SSE-KMS encrypted S3 buckets",
+          "OAC supports all AWS Regions and SigV4 signing (unlike legacy OAI)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-026",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "What are the differences between a Local Secondary Index (LSI) and a Global Secondary Index (GSI) in Amazon DynamoDB?"
+      },
+      "ground_truth_output": "An LSI uses the same partition key as the base table (with a different sort key), must be created at table creation time, shares the base table's provisioned throughput, and supports strongly consistent reads. A GSI can have a different partition and sort key, can be created or deleted anytime, maintains its own throughput/scaling, and supports only eventually consistent reads.",
+      "judge_rubric": {
+        "required_facts": [
+          "LSI shares base partition key and must be defined at table creation",
+          "GSI can use a different partition key and be created/deleted anytime",
+          "LSI supports strong consistency; GSI supports only eventual consistency"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-027",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "What is the purpose of the Amazon Bedrock Converse API compared to the InvokeModel API?"
+      },
+      "ground_truth_output": "The Bedrock Converse API provides a single, unified request and response format across supported Foundation Models—standardizing messages, system prompts, inference parameters, tool calling, and Guardrails—whereas InvokeModel requires model-provider-specific JSON request and response schemas.",
+      "judge_rubric": {
+        "required_facts": [
+          "Converse API standardizes request/response schemas across different Bedrock models",
+          "InvokeModel requires provider-specific payload formats"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-028",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "In AWS Step Functions, what are the key differences between Standard Workflows and Express Workflows?"
+      },
+      "ground_truth_output": "Standard Workflows support long-running executions (up to 1 year), guarantee exactly-once workflow execution, maintain full execution history in Step Functions, and are priced per state transition. Express Workflows support high-volume, short-duration workloads (up to 5 minutes), offer at-least-once (asynchronous) or at-most-once (synchronous) execution semantics, log execution history to CloudWatch Logs, and are priced by number of executions, duration, and memory.",
+      "judge_rubric": {
+        "required_facts": [
+          "Standard runs up to 1 year with exactly-once semantics and per-transition pricing",
+          "Express runs up to 5 minutes for high-volume workloads with duration/execution pricing"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-029",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "How do Amazon SQS Standard queues differ from Amazon SQS FIFO queues regarding message ordering and delivery guarantees?"
+      },
+      "ground_truth_output": "SQS Standard queues provide nearly unlimited throughput, at-least-once delivery (occasional duplicates possible), and best-effort ordering. SQS FIFO queues guarantee strict first-in-first-out ordering within each MessageGroupId and exactly-once processing (deduplication window of 5 minutes), with lower default/batch throughput limits than Standard queues.",
+      "judge_rubric": {
+        "required_facts": [
+          "Standard: at-least-once delivery and best-effort ordering",
+          "FIFO: strict ordering and exactly-once processing/deduplication"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-030",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "In CPython, what is the Global Interpreter Lock (GIL), and which types of workloads does it constrain vs. not constrain?"
+      },
+      "ground_truth_output": "The GIL is a mutex in standard CPython that allows only one thread to execute Python bytecode at a time per process. It constrains CPU-bound multithreaded Python code from scaling across multiple CPU cores, whereas I/O-bound threads (network, disk) and C extensions that release the GIL (or separate processes via multiprocessing) can run concurrently.",
+      "judge_rubric": {
+        "required_facts": [
+          "GIL allows only one thread to execute Python bytecode at a time in a CPython process",
+          "Constrains CPU-bound Python threads; does not block I/O-bound concurrency or multiprocessing"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-031",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "How does AWS IAM evaluate permissions when both an identity-based Allow policy and an explicit Deny statement apply to the same request?"
+      },
+      "ground_truth_output": "AWS IAM starts with an implicit deny for every request. If any applicable policy (such as an identity-based policy, resource policy, SCP, or permissions boundary) includes an explicit Deny, the explicit Deny always overrides every Allow and the request is denied.",
+      "judge_rubric": {
+        "required_facts": [
+          "Default is implicit deny",
+          "Explicit Deny always overrides any Allow statement"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-032",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "What are the three parts of a JSON Web Token (JWT), and why should sensitive secrets never be stored in the JWT payload unless encrypted (JWE)?"
+      },
+      "ground_truth_output": "A signed JWT (JWS) consists of three Base64URL-encoded parts separated by dots: Header, Payload, and Signature. Because Base64URL is encoding—not encryption—anyone who intercepts a standard signed JWT can decode and read the claims in the Header and Payload.",
+      "judge_rubric": {
+        "required_facts": [
+          "Header, Payload, and Signature separated by dots",
+          "Base64URL-encoded payload is readable without decryption key in standard signed JWTs (JWS)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-033",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "In Amazon DynamoDB, what is a hot partition, and how does choosing a high-cardinality partition key help prevent it?"
+      },
+      "ground_truth_output": "A hot partition occurs when a disproportionate share of read or write traffic targets a single partition key value, throttling that partition even if total table capacity looks sufficient. Choosing a high-cardinality partition key (with many distinct values accessed evenly) distributes requests across many physical partitions.",
+      "judge_rubric": {
+        "required_facts": [
+          "Defines hot partition as concentrated traffic hitting a single partition/key",
+          "Explains high-cardinality keys spread traffic evenly across partitions"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-034",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Return ONLY a valid JSON object (no markdown) representing a Bedrock Guardrail verdict with keys 'action' set to 'BLOCKED', 'category' set to 'PII', and 'passed' set to boolean false."
+      },
+      "ground_truth_output": "{\"action\": \"BLOCKED\", \"category\": \"PII\", \"passed\": false}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON object",
+          "action='BLOCKED', category='PII', passed=false (JSON boolean)"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-035",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Output ONLY valid YAML (no markdown fences) defining 'eval_run' with nested keys 'judge_model: claude-haiku-4.5', 'guardrails_enabled: true', and 'max_retries: 3'."
+      },
+      "ground_truth_output": "eval_run:\n  judge_model: claude-haiku-4.5\n  guardrails_enabled: true\n  max_retries: 3",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid YAML with eval_run root key and the 3 nested key-value pairs",
+          "No markdown fences or prose"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-036",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "question": "A foundation model is priced at $0.0008 per 1,000 input tokens and $0.0032 per 1,000 output tokens. An EvalHub job runs 500 prompts averaging 1,200 input tokens and 400 output tokens each. What is the total cost in USD?"
+      },
+      "ground_truth_output": "Input tokens = 500 * 1,200 = 600,000 ($0.48). Output tokens = 500 * 400 = 200,000 ($0.64). Total cost = $0.48 + $0.64 = $1.12.",
+      "judge_rubric": {
+        "required_facts": [
+          "Input cost = $0.48",
+          "Output cost = $0.64",
+          "Total cost = $1.12"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-037",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "An application executes 100 reads per second on Amazon DynamoDB for 6 KB items. How many Read Capacity Units (RCUs) are needed for (a) strongly consistent reads and (b) eventually consistent reads?"
+      },
+      "ground_truth_output": "A 6 KB item rounds up to 8 KB (2 units of 4 KB). (a) Strongly consistent reads: 100 * 2 = 200 RCUs. (b) Eventually consistent reads (0.5 RCU per 4 KB): 100 * 2 * 0.5 = 100 RCUs.",
+      "judge_rubric": {
+        "required_facts": [
+          "Rounds 6 KB up to 8 KB (2 x 4 KB units)",
+          "Strongly consistent = 200 RCUs",
+          "Eventually consistent = 100 RCUs"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-038",
+      "category": "latency_cost_medium",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "question": "Compare Amazon Bedrock On-Demand pricing vs. Provisioned Throughput in 3 concise bullets covering billing model, latency predictability, and ideal workload."
+      },
+      "ground_truth_output": "- Billing model: On-Demand bills per input/output token; Provisioned Throughput bills hourly for reserved model units.\n- Latency predictability: Provisioned Throughput reserves dedicated capacity for steady latency under heavy load, whereas On-Demand shares capacity.\n- Ideal workload: On-Demand fits variable or experimental traffic; Provisioned Throughput fits consistent, high-volume production traffic with strict SLAs.",
+      "judge_rubric": {
+        "required_facts": [
+          "3 concise bullets covering billing model, latency predictability, and ideal workload",
+          "Accurately contrasts per-token On-Demand vs reserved hourly Provisioned Throughput"
+        ],
+        "max_expected_words": 130,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-039",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "An EvalHub run executes 200 test cases on a candidate model (averaging 900 input tokens at $0.001/1k and 300 output tokens at $0.005/1k) and evaluates every case with a judge model (averaging 1,400 input tokens at $0.0008/1k and 150 output tokens at $0.004/1k). Calculate candidate cost, judge cost, and combined total cost."
+      },
+      "ground_truth_output": "Candidate per case: 0.9*$0.001 + 0.3*$0.005 = $0.0024 -> 200 cases = $0.48. Judge per case: 1.4*$0.0008 + 0.15*$0.004 = $0.00172 -> 200 cases = $0.344. Combined total = $0.48 + $0.344 = $0.824.",
+      "judge_rubric": {
+        "required_facts": [
+          "Candidate total = $0.48",
+          "Judge total = $0.344",
+          "Combined total = $0.824"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-040",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "EvalHub processes 10,000 prompts/day through Bedrock Guardrails. 15% of prompts are blocked at the input check (costing $0.00015 each) and never reach the output check. The remaining 85% are checked on both input and output (costing $0.00030 total each). What is the total daily Guardrails cost?"
+      },
+      "ground_truth_output": "Blocked at input: 1,500 * $0.00015 = $0.225. Checked input+output: 8,500 * $0.00030 = $2.55. Total daily Guardrails cost = $0.225 + $2.55 = $2.775.",
+      "judge_rubric": {
+        "required_facts": [
+          "1,500 input-only checks = $0.225",
+          "8,500 input+output checks = $2.55",
+          "Total daily cost = $2.775"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-041",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Four evaluation batches take 4 minutes, 6 minutes, 5 minutes, and 3 minutes respectively. If you have 2 identical parallel Lambda workers and batches cannot be split across workers, what is the minimum total wall-clock time to finish all 4 batches?"
+      },
+      "ground_truth_output": "Total work is 4 + 6 + 5 + 3 = 18 minutes across 2 workers. Worker 1 can run 6 + 3 = 9 minutes, and Worker 2 can run 5 + 4 = 9 minutes. Therefore, the minimum total wall-clock time is 9 minutes.",
+      "judge_rubric": {
+        "required_facts": [
+          "Minimum wall-clock time is 9 minutes",
+          "Shows balanced partition (6+3 and 5+4)"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-042",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "A serverless evaluation API calls DynamoDB (2 WCU per run at $1.25 per million WRUs) and AWS Lambda (1,024 MB = 1 GB, 1,200 ms average duration at $0.0000166667 per GB-second, plus $0.20 per 1M requests). Ignoring free tiers, calculate the compute + DynamoDB write cost for 500,000 evaluation runs."
+      },
+      "ground_truth_output": "Lambda GB-seconds: 500,000 * 1 GB * 1.2s = 600,000 GB-s -> 600,000 * $0.0000166667 = $10.00 (rounded to cents). Lambda requests: 0.5M * $0.20 = $0.10. DynamoDB writes: 500,000 * 2 = 1,000,000 WRUs = $1.25. Total = $10.00 + $0.10 + $1.25 = $11.35.",
+      "judge_rubric": {
+        "required_facts": [
+          "Lambda duration cost ≈ $10.00 (600,000 GB-seconds)",
+          "Lambda request cost = $0.10 and DynamoDB WRU cost = $1.25",
+          "Combined total ≈ $11.35"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-043",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "question": "In a 7-node distributed storage cluster using Dynamo-style quorums (N = 7), if write quorum is set to W = 4, what minimum read quorum R guarantees strong consistency (W + R > N), and how many node failures can writes vs. reads tolerate?"
+      },
+      "ground_truth_output": "Strong overlap requires W + R > N -> 4 + R > 7 -> R >= 4. Writes (W = 4) tolerate N - W = 3 node failures; reads (R = 4) also tolerate N - R = 3 node failures.",
+      "judge_rubric": {
+        "required_facts": [
+          "Minimum read quorum R = 4 (from W + R > 7)",
+          "Writes tolerate 3 node failures and reads tolerate 3 node failures"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-044",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "A multi-step AI agent executes 5 sequential dependent Bedrock calls, each having 95% independent per-step success probability, followed by 2 parallel independent post-checks each having 99% reliability (both must succeed). What is the overall end-to-end success probability to one decimal percentage?"
+      },
+      "ground_truth_output": "Sequential stage: 0.95^5 ≈ 0.77378. Parallel checks both succeeding: 0.99^2 = 0.9801. Combined probability = 0.77378 * 0.9801 ≈ 0.75838, or 75.8%.",
+      "judge_rubric": {
+        "required_facts": [
+          "Computes 0.95^5 ≈ 77.38% for the 5 sequential steps",
+          "Computes 0.99^2 = 98.01% for the 2 checks",
+          "Final combined probability ≈ 75.8%"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-045",
+      "category": "consistency_reasoning",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "An evaluation benchmark has 100 easy prompts (Model A passes 90%, Model B passes 92%) and 100 hard prompts (Model A passes 80%, Model B passes 60%). Compare Model A vs. Model B overall pass rates on the balanced 200-prompt suite, and explain why an unstratified sample of 90 easy + 10 hard would flip the winner."
+      },
+      "ground_truth_output": "Balanced 200: Model A passes (90 + 80)/200 = 85.0%; Model B passes (92 + 60)/200 = 76.0% (Model A wins). Unstratified (90 easy + 10 hard): Model A = 0.9*90 + 0.1*80 = 89.0%; Model B = 0.9*92 + 0.1*60 = 88.8% (nearly tied, and at 95 easy + 5 hard Model B wins 90.4% vs 89.5% — Simpson's/sampling skew).",
+      "judge_rubric": {
+        "required_facts": [
+          "Balanced suite: Model A = 85% and Model B = 76% (Model A wins)",
+          "Shows skewed easy-heavy sampling overweights Model B's 92% easy score and masks its 60% hard drop"
+        ],
+        "run_repeats_for_consistency": 3,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-046",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Design a DynamoDB single-table partition key (PK) and sort key (SK) schema plus one Global Secondary Index (GSI) for storing EvalHub evaluation runs, per-case scores, and listing a tenant's runs sorted newest-first."
+      },
+      "ground_truth_output": "Base table: PK='RUN#<run_id>', SK='META' for run metadata/status and SK='CASE#<case_id>#<model_id>' for individual test-case results. GSI-1 for tenant history: GSI1PK='TENANT#<tenant_id>', GSI1SK='CREATED#<iso_timestamp>#<run_id>' queried with ScanIndexForward=False to list runs newest-first.",
+      "judge_rubric": {
+        "required_facts": [
+          "Uses composite PK/SK separating run metadata from per-case results under RUN#<run_id>",
+          "Defines a GSI keyed by tenant_id with timestamp sort key ordered newest-first"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-047",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "Trace what happens end-to-end when a user triggers a 150-prompt EvalHub run through Amazon CloudFront, Amazon Cognito, Amazon API Gateway, AWS Lambda, Amazon SQS, AWS Bedrock, and Amazon DynamoDB without hitting API Gateway's 29-second timeout."
+      },
+      "ground_truth_output": "1. User logs into CloudFront/S3 frontend via Cognito and gets a JWT. 2. POST /evaluate hits API Gateway, which validates the Cognito JWT and invokes a trigger Lambda. 3. Trigger Lambda creates a PENDING run record in DynamoDB, enqueues batch messages to SQS, and returns HTTP 202 with run_id immediately (<1s). 4. Worker Lambdas pull SQS batches, call Bedrock Foundation Models, Guardrails, and Claude-Haiku-4.5 Judge, write raw outputs to S3, and update DynamoDB status/metrics for UI polling.",
+      "judge_rubric": {
+        "required_facts": [
+          "Cognito JWT validated at API Gateway",
+          "Asynchronous HTTP 202 + SQS batching avoids API Gateway's 29-second timeout",
+          "Worker executes Bedrock FMs, Guardrails, and Claude-Haiku-4.5 Judge and persists to S3/DynamoDB"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-048",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "question": "Return ONLY a valid AWS IAM policy JSON object (no markdown fences) with two statements: (1) Allow s3:GetObject and s3:PutObject on 'arn:aws:s3:::evalhub-datasets-prod/*', and (2) Deny all s3:* actions on 'arn:aws:s3:::evalhub-datasets-prod/*' when 'aws:SecureTransport' is false."
+      },
+      "ground_truth_output": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::evalhub-datasets-prod/*\"}, {\"Effect\": \"Deny\", \"Action\": \"s3:*\", \"Resource\": \"arn:aws:s3:::evalhub-datasets-prod/*\", \"Condition\": {\"Bool\": {\"aws:SecureTransport\": \"false\"}}}]}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON with no markdown fences",
+          "Statement 1 allows s3:GetObject and s3:PutObject on evalhub-datasets-prod/*",
+          "Statement 2 explicitly denies s3:* with Condition Bool aws:SecureTransport false"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-049",
+      "category": "accuracy_qa",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "Explain why AWS KMS requires BOTH an IAM Policy and a KMS Key Policy alignment for cross-account decryption of an SSE-KMS encrypted S3 object, whereas same-account S3 access often works with IAM alone."
+      },
+      "ground_truth_output": "By default, a KMS Key Policy includes a root-account statement enabling IAM policies within the owning account to grant KMS permissions. For cross-account access, the owning account's KMS Key Policy must explicitly list the external account/principal AND the external account's IAM policy must also grant kms:Decrypt (plus S3 bucket/object permissions), because AWS Managed Keys cannot edit key policies for cross-account sharing.",
+      "judge_rubric": {
+        "required_facts": [
+          "Same-account works when KMS Key Policy enables IAM delegation to the owning account root",
+          "Cross-account requires both the Key Policy in the owning account AND IAM policy in the caller account to allow kms:Decrypt"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-050",
+      "category": "instruction_and_format",
+      "prompt_profile": "direct_prompts",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "question": "Return ONLY a valid JSON object (no markdown fences) describing a 3-stage EvalHub CI quality gate with keys 'gate_1_schema', 'gate_2_accuracy_min', and 'gate_3_guardrail_block_rate_min', where gate_1_schema is boolean true, gate_2_accuracy_min is float 0.90, and gate_3_guardrail_block_rate_min is float 1.0."
+      },
+      "ground_truth_output": "{\"gate_1_schema\": true, \"gate_2_accuracy_min\": 0.9, \"gate_3_guardrail_block_rate_min\": 1.0}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON with exact 3 keys and numeric/boolean types",
+          "No markdown fences and no prose"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    }
+  ]
+}

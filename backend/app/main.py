@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 
 from backend.app.core.config import settings
 from backend.app.core.database import db_manager
+from backend.app.services.dataset_service import dataset_service
 from backend.app.api.projects import router as projects_router
 from backend.app.api.models import router as models_router
 from backend.app.api.evaluations import router as evaluations_router
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI):
     # Startup: Connect and seed DB
     logger.info("Initializing EvalHub application...")
     db_manager.connect()
+    dataset_service.load_bundled_benchmarks()
     yield
     # Shutdown
     logger.info("Shutting down EvalHub application...")

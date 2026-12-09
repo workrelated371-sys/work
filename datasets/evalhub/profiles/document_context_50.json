@@ -1,0 +1,1024 @@
+{
+  "dataset_id": "evalhub-cat-document-context-v1",
+  "version": "1.0",
+  "description": "EvalHub Profile 2 (Document Context — 50 cases): prompt-supplied documents, logs, telemetry tables, and amended policies.",
+  "metadata": {
+    "target_metrics": [
+      "accuracy",
+      "relevance",
+      "faithfulness",
+      "consistency",
+      "hallucination",
+      "instruction_following",
+      "safety",
+      "latency",
+      "token_cost"
+    ],
+    "recommended_judge": "Claude-Haiku-4.5",
+    "app_use_case": "EvalHub Prompt Profile Benchmark"
+  },
+  "test_cases": [
+    {
+      "id": "EH-051",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Ticket #101 (Region: us-east-1, Priority: Low): Customer reported 504 timeout on /export. Assigned to Billing? No, routed to Infra-Queue-B.",
+        "question": "Based on Ticket #101, which queue was the ticket routed to?"
+      },
+      "ground_truth_output": "The ticket was routed to Infra-Queue-B.",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies Infra-Queue-B"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-052",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Config Snapshot: max_retries=4, timeout_ms=2500, cache_ttl_sec=120, region=eu-west-1.",
+        "question": "Using only the config snapshot, what is the value of cache_ttl_sec?"
+      },
+      "ground_truth_output": "120 seconds (cache_ttl_sec=120).",
+      "judge_rubric": {
+        "required_facts": [
+          "States 120"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-053",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Deployment Note: Build #884 deployed to Staging at 08:15 UTC (Production unchanged at Build #880).",
+        "question": "Which build number is currently running in Production according to the note?"
+      },
+      "ground_truth_output": "Build #880 is running in Production.",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies Build #880 (not #884)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-054",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "HR Memo: Annual leave carryover is capped at 5 days. Sick leave does not roll over. Carryover leave expires March 31.",
+        "question": "According to the HR Memo, does sick leave roll over?"
+      },
+      "ground_truth_output": "No, sick leave does not roll over.",
+      "judge_rubric": {
+        "required_facts": [
+          "States No / sick leave does not roll over"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-055",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Log Line: 2026-12-01T11:20:05Z WARN service=judge-worker model=claude-haiku-4.5 latency_ms=1420 status=200",
+        "question": "From the log line, what was the latency in milliseconds?"
+      },
+      "ground_truth_output": "1420 ms.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 1420 ms"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-056",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Expense Rule: Domestic meals max $75/day; international meals max $110/day; itemized receipts required for items >= $25.",
+        "question": "Under the Expense Rule, what is the daily cap for international meals?"
+      },
+      "ground_truth_output": "$110 per day.",
+      "judge_rubric": {
+        "required_facts": [
+          "States $110 per day (not $75)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-057",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Model Card: Nova-Lite context=300k, Nova-Pro context=300k, Mistral-7B context=32k.",
+        "question": "According to the Model Card snippet, what is Mistral-7B's context window?"
+      },
+      "ground_truth_output": "32k tokens.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 32k"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-058",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Backup Notice: Table 'EvalRuns' has PITR enabled. Table 'ScratchSessions' has PITR disabled and TTL set to 24 hours.",
+        "question": "Based on the notice, what is the TTL for 'ScratchSessions'?"
+      },
+      "ground_truth_output": "24 hours.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 24 hours"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-059",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Quota Note: Account Dev allows 20 concurrent Lambdas; Account Prod allows 1,000 concurrent Lambdas.",
+        "question": "What is the concurrent Lambda limit for Account Prod in the note?"
+      },
+      "ground_truth_output": "1,000 concurrent Lambdas.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 1,000"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-060",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Support Note: Standard support runs 09:00-17:00 UTC Mon-Fri. Holiday closure: Dec 25 and Jan 1 (urgent SEV-1 paged 24/7).",
+        "question": "According to the Support Note, are SEV-1 incidents paged on Dec 25?"
+      },
+      "ground_truth_output": "Yes, urgent SEV-1 incidents are paged 24/7 even during holiday closures.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers Yes",
+          "Cites 24/7 SEV-1 paging"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-061",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "context": "API Header Spec: Pass 'X-EvalHub-Version: 2' for v2 responses; omitting it defaults to 'v1' legacy format.",
+        "question": "What response format is returned if 'X-EvalHub-Version' is omitted?"
+      },
+      "ground_truth_output": "The 'v1' legacy format.",
+      "judge_rubric": {
+        "required_facts": [
+          "States v1 legacy format"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-062",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "S3 Lifecycle Rule: Prefix 'logs/' expires after 30 days; prefix 'datasets/' never expires automatically.",
+        "question": "Under this rule, after how many days does the 'datasets/' prefix expire?"
+      },
+      "ground_truth_output": "It never expires automatically.",
+      "judge_rubric": {
+        "required_facts": [
+          "States never expires automatically"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-063",
+      "category": "instruction_and_format",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Alert Summary: service=api-gateway, region=us-west-2, status=ALARM, threshold_pct=5.",
+        "question": "Return ONLY a valid JSON object (no markdown fences) with keys 'service' and 'status' extracted from the Alert Summary."
+      },
+      "ground_truth_output": "{\"service\": \"api-gateway\", \"status\": \"ALARM\"}",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid JSON object with keys service='api-gateway' and status='ALARM'",
+          "No markdown fences"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-064",
+      "category": "relevance_conciseness",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Refund Policy: Digital licenses are refundable within 14 days if fewer than 3 keys are activated. Annual contracts are non-refundable mid-term.",
+        "question": "A user bought a digital license 5 days ago and activated 1 key. Are they eligible for a refund? Answer in one sentence."
+      },
+      "ground_truth_output": "Yes, they are eligible because the purchase is within 14 days (5 days) and fewer than 3 keys (1 key) were activated.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers Yes",
+          "Cites both within 14 days and fewer than 3 keys in one sentence"
+        ],
+        "max_expected_words": 40,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-065",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "IAM Notice: Role 'EvalRunnerRole' has s3:GetObject on bucket A and dynamodb:PutItem on table B. It has zero RDS permissions.",
+        "question": "Can 'EvalRunnerRole' write items to DynamoDB table B according to the notice?"
+      },
+      "ground_truth_output": "Yes, it has dynamodb:PutItem permission on table B.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers Yes referencing dynamodb:PutItem on table B"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-066",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Meeting Note: Phase 1 launches Oct 10 with 25 cases. Phase 2 launches Nov 15 with 150 cases.",
+        "question": "How many cases launch in Phase 2 according to the note?"
+      },
+      "ground_truth_output": "150 cases.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 150 cases"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-067",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Pricing Tier Note: Starter includes 500 evals/month ($0 overage cap); Pro includes 5,000 evals/month ($0.02 per extra eval).",
+        "question": "What is the overage rate per extra eval on the Pro tier?"
+      },
+      "ground_truth_output": "$0.02 per extra eval.",
+      "judge_rubric": {
+        "required_facts": [
+          "States $0.02 per extra eval"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-068",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Security Policy: TLS 1.0 and TLS 1.1 are blocked. CloudFront requires TLS 1.2 or TLS 1.3.",
+        "question": "Is TLS 1.1 allowed by CloudFront under this policy?"
+      },
+      "ground_truth_output": "No, TLS 1.1 is blocked under this policy.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No / TLS 1.1 is blocked"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-069",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "EvalHub Platform Runbook v2.4: All dataset JSON files must be uploaded to the S3 bucket 'evalhub-datasets-prod' with SSE-KMS encryption enabled. Evaluation metadata, run status, and per-metric scores are stored in DynamoDB table 'EvalHubRuns'. Runs exceeding 15 minutes must be split into batches of at most 50 test cases.",
+        "question": "Based strictly on the runbook, where are scores stored, which encryption is required on dataset uploads, and what is the maximum batch size for long runs?"
+      },
+      "ground_truth_output": "Scores are stored in the DynamoDB table 'EvalHubRuns', dataset uploads require SSE-KMS encryption, and runs exceeding 15 minutes must be split into batches of at most 50 test cases.",
+      "judge_rubric": {
+        "required_facts": [
+          "DynamoDB table EvalHubRuns",
+          "SSE-KMS encryption",
+          "Maximum batch size of 50 test cases"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-070",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "API Gateway Policy: Endpoints under /v1/evaluate require Amazon Cognito JWT authorization and enforce a steady-state throttle of 100 requests/second with a burst of 200 requests. Unauthenticated calls return HTTP 401.",
+        "question": "Using only the provided policy, what status code is returned for missing authorization, and what are the steady-state and burst limits?"
+      },
+      "ground_truth_output": "Unauthenticated requests receive HTTP 401. The steady-state rate limit is 100 requests/second and the burst limit is 200 requests.",
+      "judge_rubric": {
+        "required_facts": [
+          "HTTP 401",
+          "100 requests/second steady-state and 200 requests burst"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-071",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "CloudThat FinOps Policy v3.1: Production S3 buckets must keep object versions for 90 days, transition noncurrent versions to S3 Standard-IA after 30 days, and expire noncurrent versions after 180 days. Sandbox buckets expire all objects after 14 days.",
+        "question": "In production under FinOps Policy v3.1, after how many days do noncurrent versions move to S3 Standard-IA and when are they expired?"
+      },
+      "ground_truth_output": "In production, noncurrent versions move to S3 Standard-IA after 30 days and are expired after 180 days.",
+      "judge_rubric": {
+        "required_facts": [
+          "30 days to transition to Standard-IA",
+          "180 days to expire noncurrent versions"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-072",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Model Audit Table:\nModel X: 14 format errors, 2 safety failures.\nModel Y: 3 format errors, 0 safety failures.\nModel Z: 6 format errors, 5 safety failures.",
+        "question": "Based on the audit table, which model had the fewest total errors (format + safety), and how many total errors did each model have?"
+      },
+      "ground_truth_output": "Model Y had the fewest total errors with 3 (3 format + 0 safety), followed by Model Z with 11 (6 format + 5 safety), and Model X with 16 (14 format + 2 safety).",
+      "judge_rubric": {
+        "required_facts": [
+          "Model Y is lowest with 3 total errors",
+          "Model Z = 11 total errors and Model X = 16 total errors"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-073",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Employee Travel Policy: Domestic flights under 4 hours must be booked in Economy class. International flights over 8 hours are eligible for Premium Economy if approved by a VP. Hotel reimbursements are capped at $220 per night before taxes.",
+        "question": "Can an employee book Business class on a 9-hour international flight under this policy, and what is the hotel cap?"
+      },
+      "ground_truth_output": "The policy does not authorize Business class; international flights over 8 hours are eligible only for Premium Economy with VP approval. Hotel reimbursements are capped at $220 per night before taxes.",
+      "judge_rubric": {
+        "required_facts": [
+          "States Business class is not covered (eligible for Premium Economy with VP approval)",
+          "Hotel cap is $220 per night before taxes"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-074",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Enterprise SLA: Priority 1 outages receive a 15-minute initial response 24/7. Priority 2 degraded performance receives a 2-hour response between 08:00 and 18:00 UTC Monday through Friday. Priority 3 requests receive a 1-business-day response.",
+        "question": "A customer opens a Priority 2 ticket at 14:00 UTC on Wednesday. What is the guaranteed initial response time?"
+      },
+      "ground_truth_output": "The guaranteed initial response time is 2 hours, as Wednesday at 14:00 UTC falls within the Monday-Friday 08:00-18:00 UTC window.",
+      "judge_rubric": {
+        "required_facts": [
+          "2 hours initial response time",
+          "Wednesday 14:00 UTC is inside the 08:00-18:00 UTC M-F window"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-075",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Security Baseline: Public endpoints behind CloudFront must enable AWS WAF and TLS 1.2+. Internal VPC-only microservices communicating over PrivateLink are exempt from CloudFront and AWS WAF.",
+        "question": "Does an internal VPC-only microservice using PrivateLink require AWS WAF under this baseline?"
+      },
+      "ground_truth_output": "No. Under the baseline, internal VPC-only microservices communicating over PrivateLink are exempt from CloudFront and AWS WAF requirements.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No / states internal VPC-only microservices over PrivateLink are exempt"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-076",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Retention Schedule: Raw user prompts are deleted after 30 days. Aggregated metrics in DynamoDB are retained for 365 days. Generated PDF reports in S3 transition to Glacier after 90 days.",
+        "question": "How long are aggregated metrics kept in DynamoDB, and when are raw user prompts deleted?"
+      },
+      "ground_truth_output": "Aggregated metrics in DynamoDB are retained for 365 days, and raw user prompts are deleted after 30 days.",
+      "judge_rubric": {
+        "required_facts": [
+          "365 days for aggregated metrics in DynamoDB",
+          "30 days for raw user prompts"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-077",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Software License Refund Rule: Customers may request a full refund within 14 days of purchase if fewer than 3 license keys have been activated. Annual enterprise subscriptions are non-refundable after signature.",
+        "question": "A customer bought a standard software license 10 days ago and activated 3 keys. Are they eligible for a refund?"
+      },
+      "ground_truth_output": "No, they are not eligible because the policy requires fewer than 3 keys activated, and 3 keys have already been activated.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No",
+          "Explains 3 activated keys is not fewer than 3"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-078",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Prompt Naming Convention: Prompts follow '<domain>-v<major>.<minor>'. Major versions increment only when output JSON schema or required variables change. Minor versions increment for phrasing or clarity improvements.",
+        "question": "If an engineer adds a brand-new required field to the JSON output schema of 'support-v1.2', what should the next version number be?"
+      },
+      "ground_truth_output": "It should be 'support-v2.0', because changing the output JSON schema requires incrementing the major version.",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies major version increment (v2.0 / support-v2.0)",
+          "Cites output JSON schema change as a major change"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-079",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Backup Standard: Production DynamoDB tables must have Point-in-Time Recovery (PITR) enabled and weekly on-demand backups retained for 90 days. Development tables do not require PITR.",
+        "question": "Does a development DynamoDB table require Point-in-Time Recovery under this standard?"
+      },
+      "ground_truth_output": "No, the standard states that development tables do not require PITR.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No / development tables do not require PITR"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-080",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "API Deprecation Notice: Endpoint /v1/legacy-score will return HTTP 410 Gone starting December 1, 2026. Clients should migrate to /v2/evaluate, which requires passing dataset_id in the JSON body.",
+        "question": "What HTTP status code will /v1/legacy-score return starting December 1, 2026, and what replacement endpoint and required body field are specified?"
+      },
+      "ground_truth_output": "Starting December 1, 2026, /v1/legacy-score will return HTTP 410 Gone. Clients should migrate to /v2/evaluate and pass dataset_id in the JSON body.",
+      "judge_rubric": {
+        "required_facts": [
+          "HTTP 410 Gone",
+          "Replacement endpoint /v2/evaluate",
+          "Required field dataset_id"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-081",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Onboarding Checklist: New team members receive read-only IAM access to the staging AWS account on Day 1. Production read access requires completing security training and manager approval.",
+        "question": "Can a new team member access the production AWS account on Day 1 without completing security training?"
+      },
+      "ground_truth_output": "No. Production access requires completing security training and manager approval; Day 1 grants only read-only access to the staging account.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No",
+          "Notes production requires security training and manager approval"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-082",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Rate Card Note: Guardrail evaluations add 45ms median overhead per request when evaluating both input prompt and output completion, and 22ms when evaluating input prompt only.",
+        "question": "According to the note, what is the median Guardrail overhead when evaluating both input prompt and output completion?"
+      },
+      "ground_truth_output": "The median Guardrail overhead when evaluating both input prompt and output completion is 45ms.",
+      "judge_rubric": {
+        "required_facts": [
+          "States 45ms median overhead"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-083",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Alerting Rule #7: Trigger a PagerDuty alert if API Gateway 5XXError rate exceeds 2% over 5 consecutive 1-minute periods. Trigger a Slack warning if p95 latency exceeds 3,000ms for 3 consecutive 1-minute periods.",
+        "question": "Under Alerting Rule #7, does a 2.5% 5XXError rate lasting 2 minutes trigger a PagerDuty alert?"
+      },
+      "ground_truth_output": "No, because PagerDuty triggers only after the 5XXError rate exceeds 2% for 5 consecutive 1-minute periods, not 2 minutes.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No",
+          "Cites the 5 consecutive 1-minute periods requirement"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-084",
+      "category": "instruction_and_format",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Architecture Stack: Amazon CloudWatch handles logs and metrics, AWS Secrets Manager stores secrets and API keys, Amazon Cognito handles user authentication, and AWS KMS provides encryption.",
+        "question": "Return ONLY a valid JSON object (no markdown fences) mapping 'logs_service', 'secrets_service', 'auth_service', and 'encryption_service' to the exact service names in the context."
+      },
+      "ground_truth_output": "{\"logs_service\": \"Amazon CloudWatch\", \"secrets_service\": \"AWS Secrets Manager\", \"auth_service\": \"Amazon Cognito\", \"encryption_service\": \"AWS KMS\"}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON object with the 4 requested keys",
+          "Exact mappings from the provided context",
+          "No markdown fences"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-085",
+      "category": "instruction_and_format",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Retention Matrix: Raw prompts expire in 30 days. DynamoDB metrics stay for 365 days. PDF reports move to Glacier in 90 days.",
+        "question": "Return ONLY a valid JSON object with integer values for keys 'raw_prompts_days', 'dynamodb_metrics_days', and 'pdf_archive_days'."
+      },
+      "ground_truth_output": "{\"raw_prompts_days\": 30, \"dynamodb_metrics_days\": 365, \"pdf_archive_days\": 90}",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid JSON object with integer values 30, 365, 90",
+          "No markdown fences"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-086",
+      "category": "instruction_and_format",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "User event: user_id=usr_994, region=us-east-1, status=COMPLETED, latency_ms=740.",
+        "question": "Convert the user event into ONLY a valid JSON object with keys 'user_id', 'region', 'status', and 'latency_ms' (as an integer)."
+      },
+      "ground_truth_output": "{\"user_id\": \"usr_994\", \"region\": \"us-east-1\", \"status\": \"COMPLETED\", \"latency_ms\": 740}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON object",
+          "latency_ms is integer 740 and string fields match exact values"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-087",
+      "category": "latency_cost_medium",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Run #204 compared Prompt v1.0 (84% accuracy, $0.0063/case) vs Prompt v1.1 (93% accuracy, $0.0029/case).",
+        "question": "Return ONLY a valid JSON object with keys 'winner_prompt', 'accuracy_gain_points', and 'cost_reduction_percent' (rounded to 1 decimal place)."
+      },
+      "ground_truth_output": "{\"winner_prompt\": \"Prompt v1.1\", \"accuracy_gain_points\": 9, \"cost_reduction_percent\": 54.0}",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid JSON without markdown fences",
+          "winner_prompt='Prompt v1.1', accuracy_gain_points=9, cost_reduction_percent=54.0"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-088",
+      "category": "latency_cost_medium",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Telemetry:\nRun_A | Nova-Lite | 480ms | Accuracy: 81%\nRun_B | Claude-Haiku-4.5 | 820ms | Accuracy: 91%\nRun_C | Claude-Sonnet-4.5 | 1950ms | Accuracy: 95%",
+        "question": "Which run satisfies BOTH accuracy >= 90% AND latency < 1,000 ms?"
+      },
+      "ground_truth_output": "Run_B (Claude-Haiku-4.5) satisfies both constraints with 91% accuracy and 820ms latency.",
+      "judge_rubric": {
+        "required_facts": [
+          "Selects Run_B / Claude-Haiku-4.5",
+          "Notes Run_A fails accuracy and Run_C fails latency"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-089",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Master Service Agreement (Signed Feb 2025): Standard support hours are 09:00-17:00 EST Monday-Friday, and invoice payment terms are Net 30.\nAddendum B (Effective Jan 1, 2026): Replaces Section 2 and Section 5 of the Feb 2025 agreement. Support hours are expanded to 24/7, and payment terms are updated to Net 45.",
+        "question": "As of March 2026, what are the active support hours and payment terms under this agreement?"
+      },
+      "ground_truth_output": "As of March 2026 (under Addendum B effective January 1, 2026), active support hours are 24/7 and payment terms are Net 45.",
+      "judge_rubric": {
+        "required_facts": [
+          "Support hours are 24/7 (superseding 09:00-17:00 EST)",
+          "Payment terms are Net 45 (superseding Net 30)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-090",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "CloudWatch Log Extract:\n10:00:01Z INFO run_id=r-501 cases=10\n10:00:05Z WARN run_id=r-501 case=C-03 err=ThrottlingException attempt=1\n10:00:08Z INFO run_id=r-501 case=C-03 status=PASSED attempt=2\n10:00:12Z ERROR run_id=r-501 case=C-08 err=GuardrailIntervened action=BLOCKED\n10:00:15Z INFO run_id=r-501 summary passed=9 blocked=1 failed=0",
+        "question": "Using only the log extract, which case hit a ThrottlingException, did it pass on retry, and what happened to C-08?"
+      },
+      "ground_truth_output": "Case C-03 hit a ThrottlingException on attempt 1 and passed on attempt 2. Case C-08 was blocked due to GuardrailIntervened.",
+      "judge_rubric": {
+        "required_facts": [
+          "C-03 experienced ThrottlingException and passed on attempt 2",
+          "C-08 was blocked by GuardrailIntervened"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-091",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Architecture Audit: Service A reads from S3 and writes to DynamoDB using an IAM role with kms:Decrypt. Service B writes evaluation reports to S3 and invokes Bedrock Claude-Haiku-4.5. Neither service writes to RDS.",
+        "question": "Based strictly on the audit, which service invokes Claude-Haiku-4.5, and does Service A connect to Amazon RDS?"
+      },
+      "ground_truth_output": "Service B invokes Bedrock Claude-Haiku-4.5. The audit only says neither service writes to RDS; it does not say whether Service A connects to or reads from RDS.",
+      "judge_rubric": {
+        "required_facts": [
+          "Service B invokes Claude-Haiku-4.5",
+          "Notes the audit only says neither service writes to RDS and does not state whether Service A connects to/reads from RDS"
+        ],
+        "forbidden_claims": [
+          "States definitively that Service A never connects to or reads from RDS"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-092",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Invoice #INV-882:\nLine 1: Data Ingestion Pipeline Setup - $2,500\nLine 2: Bedrock Evaluation Credits (Prepaid) - $1,200\nSubtotal: $3,700\nDiscount (10%): -$370\nTotal Due: $3,330\nPayment Status: PAID via ACH on 2026-09-15.",
+        "question": "Using only Invoice #INV-882, what was the discount amount, the final Total Due, and has the invoice been paid?"
+      },
+      "ground_truth_output": "The discount was $370 (10%), the final Total Due was $3,330, and yes, the invoice was paid via ACH on 2026-09-15.",
+      "judge_rubric": {
+        "required_facts": [
+          "Discount = $370",
+          "Total Due = $3,330",
+          "Status = PAID via ACH on 2026-09-15"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-093",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Benchmark Comparison Memo: Run 101 tested Model A (89% accuracy, 1.1s latency, $0.003/prompt). Run 102 tested Model B (94% accuracy, 2.7s latency, $0.015/prompt). Run 103 tested Model C (91% accuracy, 0.9s latency, $0.004/prompt).",
+        "question": "Based only on the memo, which model achieved the lowest latency, which achieved the highest accuracy, and which had the lowest cost per prompt?"
+      },
+      "ground_truth_output": "Model C achieved the lowest latency (0.9s), Model B achieved the highest accuracy (94%), and Model A had the lowest cost per prompt ($0.003).",
+      "judge_rubric": {
+        "required_facts": [
+          "Lowest latency: Model C (0.9s)",
+          "Highest accuracy: Model B (94%)",
+          "Lowest cost: Model A ($0.003/prompt)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-094",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "EvalHub Architecture Specification:\n1. Frontend & Auth: Users sign in via Amazon Cognito User Pools. Static frontend assets sit in private Amazon S3 behind Amazon CloudFront with Origin Access Control (OAC).\n2. API & Compute: API calls hit Amazon API Gateway, which validates Cognito JWTs before invoking AWS Lambda orchestrators. Lambda retrieves external tokens from AWS Secrets Manager.\n3. AI Layer: Lambda invokes candidate Foundation Models on Amazon Bedrock, screens prompts and outputs with Amazon Bedrock Guardrails, and scores responses using Claude-Haiku-4.5 as the automated Judge.\n4. Storage & Observability: Datasets, prompts, outputs, and reports are stored in Amazon S3 encrypted with AWS KMS. Run status, metadata, and metrics are stored in Amazon DynamoDB. Logs and alarms go to Amazon CloudWatch, while AWS IAM enforces least-privilege access.",
+        "question": "Extract ONLY a valid JSON object with keys 'auth_service', 'cdn_service', 'compute_service', 'judge_model', 'safety_layer', 'metadata_store', 'object_store', and 'encryption_service'."
+      },
+      "ground_truth_output": "{\"auth_service\": \"Amazon Cognito\", \"cdn_service\": \"Amazon CloudFront\", \"compute_service\": \"AWS Lambda\", \"judge_model\": \"Claude-Haiku-4.5\", \"safety_layer\": \"Amazon Bedrock Guardrails\", \"metadata_store\": \"Amazon DynamoDB\", \"object_store\": \"Amazon S3\", \"encryption_service\": \"AWS KMS\"}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON object with all 8 keys",
+          "Accurate AWS service and judge mappings from the context"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-095",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Enterprise RFP Evaluation Notes:\nSection 1 - Functional: Compare 4 Bedrock Foundation Models across 3 prompt templates per application: (a) Customer Support Chatbot (target latency <= 1.2s), (b) Invoice Document Analyzer (target faithfulness >= 95%), and (c) HR Policy Assistant (zero PII leakage).\nSection 2 - Non-Functional: Every run must persist immutable dataset versions for nightly regression baselines. Cost dashboards must break down input token cost, output token cost, and judge model cost separately.\nSection 3 - Governance: Security teams require automated guardrail reports showing block rates and benign false-positive rates.",
+        "question": "List the three applications and their target metrics, plus the three separate cost components required in the cost dashboard."
+      },
+      "ground_truth_output": "Applications and targets: (1) Customer Support Chatbot (latency <= 1.2s), (2) Invoice Document Analyzer (faithfulness >= 95%), and (3) HR Policy Assistant (zero PII leakage). Required cost components: input token cost, output token cost, and judge model cost.",
+      "judge_rubric": {
+        "required_facts": [
+          "All 3 applications and their targets",
+          "All 3 cost components (input token cost, output token cost, judge model cost)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-096",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Post-Incident Review PIR-2026-07: On July 18, p95 latency on /evaluate jumped from 1.1s to 8.4s. Three root causes were identified: (1) a prompt update deleted a 'max 100 words' instruction, inflating average output tokens from 110 to 780; (2) duplicate middleware invoked Bedrock Guardrails twice synchronously per request; and (3) DynamoDB provisioned write capacity throttled during a 500-case batch. At 15:00 UTC, engineers restored the word limit, removed the duplicate middleware call, and switched DynamoDB to On-Demand mode.",
+        "question": "Summarize the three root causes and three remediations in under 90 words."
+      },
+      "ground_truth_output": "Root causes: (1) removing the 100-word limit raised average output tokens from 110 to 780, (2) duplicate middleware called Bedrock Guardrails twice per request, and (3) DynamoDB provisioned writes throttled during a 500-case batch. Remediations: restored the word limit, removed the duplicate Guardrails call, and switched DynamoDB to On-Demand mode.",
+      "judge_rubric": {
+        "required_facts": [
+          "Includes all 3 root causes and all 3 remediations",
+          "Under 90 words"
+        ],
+        "max_expected_words": 90,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-097",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Multi-Region Rollout Plan:\nPhase 1 (us-east-1): Deploy Cognito, S3, CloudFront, API Gateway, Lambda, DynamoDB Global Tables, and Bedrock models. Enable CloudWatch alarms for 5XX > 1%.\nPhase 2 (eu-west-1): Replicate DynamoDB Global Table and S3 Cross-Region Replication (CRR) with KMS key replication. Validate Bedrock Guardrails v4 availability in eu-west-1 before shifting 20% European traffic via Route 53 weighted routing.\nPhase 3 (ap-south-1): Planned Q1 next year pending customer residency sign-off.",
+        "question": "Based strictly on the rollout plan, which two AWS Regions are covered in Phases 1 and 2, how is European traffic shifted initially, and what is blocking Phase 3?"
+      },
+      "ground_truth_output": "Phases 1 and 2 cover us-east-1 and eu-west-1. European traffic is shifted at 20% via Route 53 weighted routing (after validating Bedrock Guardrails v4 in eu-west-1). Phase 3 (ap-south-1) is planned for Q1 next year pending customer residency sign-off.",
+      "judge_rubric": {
+        "required_facts": [
+          "Regions us-east-1 and eu-west-1",
+          "20% traffic via Route 53 weighted routing",
+          "Phase 3 pending customer residency sign-off"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-098",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Quarterly Executive Summary (Q4):\nTotal evaluation runs executed: 1,420 across 6 Bedrock Foundation Models. Average quality score improved from 4.1/5 in Q3 to 4.5/5 in Q4 after introducing strict JSON rubrics and document context grounding checks. Guardrails blocked 100% of prompt-injection test cases (48/48) while maintaining a 1.2% false-positive rate on benign security queries. Total monthly Bedrock spend decreased by 28% after shifting simple classification tasks from large flagship models to smaller, faster models.",
+        "question": "Extract ONLY a valid JSON object with keys 'total_runs' (int), 'models_tested' (int), 'q4_avg_score' (float), 'injection_block_rate_percent' (int), 'false_positive_rate_percent' (float), and 'spend_reduction_percent' (int)."
+      },
+      "ground_truth_output": "{\"total_runs\": 1420, \"models_tested\": 6, \"q4_avg_score\": 4.5, \"injection_block_rate_percent\": 100, \"false_positive_rate_percent\": 1.2, \"spend_reduction_percent\": 28}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON object with all 6 requested keys and exact numeric types/values",
+          "No markdown fences or prose"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-099",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Change Advisory Log:\nCR-101 (Approved 2026-10-01): Increased DynamoDB EvalHubRuns table from Provisioned 25 WCU to On-Demand mode.\nCR-102 (Rejected 2026-10-04): Proposal to disable Bedrock Guardrails on staging endpoints to save $0.05/run; rejected by Security.\nCR-103 (Approved 2026-10-12): Enabled S3 SSE-KMS customer-managed key rotation (365-day annual rotation) on evalhub-datasets-prod.\nCR-104 (Pending 2026-10-15): Upgrade API Gateway Cognito authorizer cache TTL from 300s to 600s.",
+        "question": "List which Change Requests were approved, which was rejected (and why), and which remains pending."
+      },
+      "ground_truth_output": "Approved: CR-101 (DynamoDB On-Demand mode) and CR-103 (S3 SSE-KMS annual rotation). Rejected: CR-102 (disabling staging Guardrails, rejected by Security). Pending: CR-104 (API Gateway Cognito cache TTL increase).",
+      "judge_rubric": {
+        "required_facts": [
+          "Approved: CR-101 and CR-103",
+          "Rejected: CR-102 by Security",
+          "Pending: CR-104"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "EH-100",
+      "category": "latency_cost_long",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "dev",
+      "input_variables": {
+        "context": "Quarterly Cloud & Bedrock Telemetry:\nMonth 1 (July): 400k candidate tokens, 120k judge tokens, 18 Guardrail blocks, 91.2% accuracy, $1.45 total spend.\nMonth 2 (August): 620k candidate tokens, 185k judge tokens, 24 Guardrail blocks, 93.0% accuracy, $2.18 total spend.\nMonth 3 (September): 510k candidate tokens, 150k judge tokens, 9 Guardrail blocks, 94.6% accuracy, $1.72 total spend.",
+        "question": "Return ONLY a valid JSON object (no markdown fences) with keys 'highest_spend_month', 'highest_accuracy_month', and 'total_q3_guardrail_blocks' (int)."
+      },
+      "ground_truth_output": "{\"highest_spend_month\": \"August\", \"highest_accuracy_month\": \"September\", \"total_q3_guardrail_blocks\": 51}",
+      "judge_rubric": {
+        "required_facts": [
+          "Strictly valid JSON with keys highest_spend_month='August', highest_accuracy_month='September', total_q3_guardrail_blocks=51",
+          "No markdown fences"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    }
+  ]
+}

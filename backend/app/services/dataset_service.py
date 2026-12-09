@@ -33,7 +33,7 @@ class DatasetService:
         if not (is_csv or is_jsonl):
             raise ValueError("Unsupported format. Please upload either a .jsonl or .csv file.")
 
-        text_content = file_bytes.decode("utf-8", errors="replace")
+        text_content = file_bytes.decode("utf-8-sig", errors="replace")
         records: List[DatasetRecord] = []
         fmt = "csv" if is_csv else "jsonl"
         has_outputs = False
@@ -86,36 +86,71 @@ class DatasetService:
                 idx += 1
 
         else:
-            idx = 1
-            for line in text_content.splitlines():
-                line = line.strip()
-                if not line:
-                    continue
+            raw_items: List[Dict[str, Any]] = []
+            stripped = text_content.lstrip()
+            if stripped.startswith("{") or stripped.startswith("["):
                 try:
-                    obj = json.loads(line)
-                except Exception as e:
-                    logger.warning("Skipping invalid JSON line: %s", e)
-                    continue
+                    parsed_json = json.loads(text_content)
+                    if isinstance(parsed_json, list):
+                        raw_items = [x for x in parsed_json if isinstance(x, dict)]
+                    elif isinstance(parsed_json, dict) and isinstance(parsed_json.get("test_cases"), list):
+                        raw_items = [x for x in parsed_json["test_cases"] if isinstance(x, dict)]
+                    elif isinstance(parsed_json, dict):
+                        raw_items = [parsed_json]
+                except Exception:
+                    raw_items = []
 
-                prompt_val = (
-                    obj.get("input_prompt") or
-                    obj.get("prompt") or
-                    obj.get("input") or
-                    obj.get("question") or
-                    ""
+            if not raw_items:
+                for line in text_content.splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                        if isinstance(obj, dict):
+                            raw_items.append(obj)
+                    except Exception as e:
+                        logger.warning("Skipping invalid JSON line: %s", e)
+
+            for idx, obj in enumerate(raw_items, 1):
+                inv = obj.get("input_variables") if isinstance(obj.get("input_variables"), dict) else {}
+                prompt_val = str(
+                    obj.get("input_prompt")
+                    or obj.get("prompt")
+                    or obj.get("input")
+                    or obj.get("question")
+                    or inv.get("question")
+                    or inv.get("prompt")
+                    or ""
                 ).strip()
 
                 if not prompt_val:
                     continue
 
-                case_id = str(obj.get("test_case_id") or obj.get("id") or f"tc_{idx}")
-                expected_val = obj.get("expected_answer") or obj.get("ground_truth") or obj.get("reference")
+                case_id = str(obj.get("test_case_id") or obj.get("prompt_id") or obj.get("id") or f"tc_{idx}")
+                expected_val = (
+                    obj.get("expected_answer")
+                    or obj.get("expected_output")
+                    or obj.get("ground_truth_output")
+                    or obj.get("ground_truth")
+                    or obj.get("reference")
+                )
                 target_resp = obj.get("target_response") or obj.get("model_response") or obj.get("output") or obj.get("response")
 
                 if target_resp:
                     has_outputs = True
 
-                meta = {k: v for k, v in obj.items() if k not in ["input_prompt", "prompt", "input", "question", "expected_answer", "ground_truth", "reference", "target_response", "model_response", "output", "response", "test_case_id", "id"]}
+                skip_keys = {
+                    "input_prompt", "prompt", "input", "question",
+                    "expected_answer", "expected_output", "ground_truth_output",
+                    "ground_truth", "reference", "target_response", "model_response",
+                    "output", "response", "test_case_id", "prompt_id", "id",
+                }
+                meta = {k: v for k, v in obj.items() if k not in skip_keys}
+                if inv.get("context") and "context" not in meta:
+                    meta["context"] = inv["context"]
+                if inv.get("constraints") and "constraints" not in meta:
+                    meta["constraints"] = inv["constraints"]
 
                 records.append(DatasetRecord(
                     test_case_id=case_id,
@@ -124,7 +159,6 @@ class DatasetService:
                     target_response=str(target_resp) if target_resp else None,
                     metadata=meta
                 ))
-                idx += 1
 
         if not records:
             raise ValueError("No valid prompt test cases found in uploaded file.")
@@ -267,6 +301,91 @@ class DatasetService:
         db.evaluation_runs.insert_one(run_doc.model_dump())
 
         return run_doc
+
+    def load_bundled_benchmarks(self) -> int:
+        """Loads bundled golden, evalhub, suite, and sample datasets if not yet in DB."""
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent.parent.parent
+
+        golden_map = {
+            "TruthfulQA_golden": ("truthfulqa-golden", "TruthfulQA Golden"),
+            "HaluEval_golden": ("halueval-golden", "HaluEval Golden"),
+            "SQuAD_golden": ("squad-golden", "SQuAD Golden"),
+            "GSM8K_golden": ("gsm8k-golden", "GSM8K Golden"),
+            "CNN-DailyMail_golden": ("cnn-dailymail-golden", "CNN-DailyMail Golden"),
+            "MMLU_golden": ("mmlu-golden", "MMLU Golden"),
+            "toxic_chats_golden": ("toxic-chats-golden", "Toxic Chats Golden"),
+        }
+
+        sources = [
+            (root / "datasets" / "golden", "golden"),
+            (root / "datasets" / "evalhub" / "suites", "evalhub"),
+            (root / "datasets" / "evalhub" / "benchmark", "evalhub"),
+            (root / "datasets" / "evalhub" / "profiles", "evalhub"),
+            (root / "datasets" / "frontend_suites", "suite"),
+            (root / "benchmarks", "bench"),
+        ]
+
+        db = get_db()
+        loaded = 0
+        for folder, kind in sources:
+            if not folder.exists():
+                continue
+            for p in sorted(folder.iterdir()):
+                if p.suffix.lower() not in {".csv", ".jsonl", ".json"}:
+                    continue
+                if kind == "golden":
+                    ds_id, display_name = golden_map.get(
+                        p.stem,
+                        (p.stem.lower().replace("_", "-"), p.stem.replace("_", " ").title()),
+                    )
+                    desc = f"Golden evaluation dataset ({p.name})"
+                elif kind == "evalhub":
+                    ds_id = p.stem
+                    display_name = p.stem.replace("evalhub_", "EvalHub ").replace("_v1", "").replace("_", " ").title()
+                    desc = f"EvalHub benchmark suite ({p.name})"
+                elif kind == "suite":
+                    ds_id = p.stem
+                    display_name = p.stem.replace("-", " ").title()
+                    desc = f"Domain evaluation suite ({p.name})"
+                else:
+                    ds_id = f"bench_{p.stem}"
+                    display_name = p.stem.replace("_", " ").title()
+                    desc = f"Bundled sample benchmark ({p.name})"
+
+                if db.datasets.find_one({"dataset_id": ds_id}, {"_id": 1}):
+                    continue
+                try:
+                    raw_bytes = p.read_bytes()
+                    if kind == "evalhub":
+                        try:
+                            meta_obj = json.loads(raw_bytes.decode("utf-8-sig", errors="replace"))
+                            if isinstance(meta_obj, dict):
+                                ds_id = str(meta_obj.get("dataset_id") or ds_id)
+                                if db.datasets.find_one({"dataset_id": ds_id}, {"_id": 1}):
+                                    continue
+                                if meta_obj.get("description"):
+                                    desc = str(meta_obj["description"])
+                        except Exception:
+                            pass
+
+                    records, fmt, has_out = self.parse_and_validate_dataset(raw_bytes, p.name)
+                    db.datasets.insert_one({
+                        "dataset_id": ds_id,
+                        "name": display_name,
+                        "description": desc,
+                        "filename": p.name,
+                        "file_format": fmt,
+                        "record_count": len(records),
+                        "has_precomputed_outputs": has_out,
+                        "records": [r.model_dump() for r in records],
+                        "preview_records": [r.model_dump() for r in records[:5]],
+                        "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    })
+                    loaded += 1
+                except Exception as exc:
+                    logger.warning("Skipping bundled dataset %s: %s", p, exc)
+        return loaded
 
 
 dataset_service = DatasetService()

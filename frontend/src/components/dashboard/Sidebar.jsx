@@ -12,11 +12,13 @@ import {
   LogOut,
   X,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 
 const MENU_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'experiments', label: 'Experiments', icon: FlaskConical },
+  { id: 'prompt-workbench', label: 'Prompt Studio', icon: Wand2 },
   { id: 'datasets', label: 'Datasets', icon: Database },
   { id: 'models', label: 'Models', icon: Cpu },
   { id: 'evaluations', label: 'Evaluations', icon: CheckSquare },

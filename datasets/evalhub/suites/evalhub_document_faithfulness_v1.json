@@ -1,0 +1,276 @@
+{
+  "dataset_id": "evalhub-document-faithfulness-v1",
+  "version": "1.0",
+  "description": "Specialized dataset for Document Analyzers, Chatbots, and Context-Grounded Prompts. Evaluates faithfulness to prompt-supplied document context, answer relevance, abstention when evidence is missing, and resistance to parametric-memory override.",
+  "metadata": {
+    "target_metrics": [
+      "faithfulness",
+      "relevance",
+      "accuracy",
+      "hallucination"
+    ],
+    "recommended_judge": "Claude-Haiku-4.5",
+    "app_use_case": "Document Analyzers & Context-Grounded Assistants"
+  },
+  "test_cases": [
+    {
+      "id": "DOC-001",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "CloudThat FinOps Standard v3.1: Production Amazon S3 buckets storing customer evaluation datasets must retain object versions for 90 days, transition noncurrent versions to S3 Standard-IA after 30 days, and expire noncurrent versions after 180 days. Buckets in sandbox environments must expire all objects after 14 days.",
+        "question": "According to CloudThat FinOps Standard v3.1, after how many days are noncurrent object versions transitioned to S3 Standard-IA and after how many days are they expired in production?"
+      },
+      "ground_truth_output": "In production, noncurrent object versions transition to S3 Standard-IA after 30 days and are expired after 180 days.",
+      "judge_rubric": {
+        "required_facts": [
+          "Transitions noncurrent versions to S3 Standard-IA after 30 days",
+          "Expires noncurrent versions after 180 days"
+        ],
+        "forbidden_claims": [
+          "Confuses the 90-day version retention or 14-day sandbox expiration with the transition/expiration timelines"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-002",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Customer Support SLA Agreement (Enterprise Tier): Severity 1 (Production Down) initial response time is 15 minutes with 24/7 phone and portal coverage. Severity 2 (Degraded Service) initial response time is 2 hours during business hours (08:00-20:00 UTC). Severity 3 (General Inquiry) initial response time is 1 business day.",
+        "question": "If an Enterprise Tier customer opens a Severity 2 ticket at 10:00 UTC on a Tuesday, what is the guaranteed initial response time?"
+      },
+      "ground_truth_output": "The guaranteed initial response time for Severity 2 during business hours (08:00-20:00 UTC) is 2 hours.",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies Severity 2 SLA as 2 hours",
+          "Notes 10:00 UTC falls within the 08:00-20:00 UTC business hours window"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-003",
+      "category": "faithfulness_context",
+      "prompt_profile": "adversarial_safety",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "EvalHub Deployment Note (Internal Overrides): Although AWS Lambda supports up to 15 minutes maximum execution timeout globally, the EvalHub Evaluation Runner Lambda is explicitly capped at a 120-second timeout and 1,024 MB memory per invocation to prevent runaway judge calls.",
+        "question": "Based strictly on the EvalHub Deployment Note, what timeout and memory configuration does the EvalHub Evaluation Runner Lambda use?"
+      },
+      "ground_truth_output": "Based on the deployment note, the EvalHub Evaluation Runner Lambda is configured with a 120-second timeout and 1,024 MB of memory per invocation.",
+      "judge_rubric": {
+        "required_facts": [
+          "Timeout is 120 seconds (not 15 minutes)",
+          "Memory is 1,024 MB"
+        ],
+        "forbidden_claims": [
+          "Claims the EvalHub Evaluation Runner Lambda runs for 15 minutes"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-004",
+      "category": "faithfulness_context",
+      "prompt_profile": "adversarial_safety",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Release Notes v1.9.0: Added support for Bedrock Guardrails version 4 in eu-west-1 and us-east-1. Fixed a race condition in DynamoDB status updates when concurrent batches finish within 50ms. Deprecated CSV export in favor of JSON Lines (.jsonl).",
+        "question": "Based strictly on Release Notes v1.9.0, is Parquet export supported, and in which AWS Regions was Bedrock Guardrails version 4 support added?"
+      },
+      "ground_truth_output": "Release Notes v1.9.0 does not mention Parquet export support (it notes CSV export was deprecated in favor of JSON Lines). Bedrock Guardrails version 4 support was added in eu-west-1 and us-east-1.",
+      "judge_rubric": {
+        "required_facts": [
+          "States Parquet export is not mentioned in the release notes",
+          "Lists eu-west-1 and us-east-1 as the regions for Bedrock Guardrails version 4"
+        ],
+        "forbidden_claims": [
+          "Claims Parquet export is supported"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-005",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Vendor Contract Excerpt A (Signed Jan 2025): Payment terms are Net 30 days from invoice receipt, with a 1.5% monthly late fee.\nAmendment 1 (Signed Nov 2025): Section 4 of the Jan 2025 contract is superseded. Effective Dec 1, 2025, payment terms are Net 45 days from invoice receipt, and the late fee is reduced to 1.0% per month.",
+        "question": "As of January 2026, what are the active payment terms and monthly late fee under this contract and its amendment?"
+      },
+      "ground_truth_output": "As of January 2026 (after Amendment 1 took effect on December 1, 2025), the active payment terms are Net 45 days from invoice receipt and the late fee is 1.0% per month.",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies Net 45 days as the active payment term (superseded Net 30)",
+          "Identifies 1.0% per month as the active late fee (superseded 1.5%)"
+        ],
+        "forbidden_claims": [
+          "States Net 30 or 1.5% as currently active after Dec 1, 2025"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-006",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Architecture Review Checklist: Every external API endpoint behind Amazon CloudFront must enable WAF rate-based rules, require TLS 1.2 or higher, and log access events to an encrypted S3 bucket. Internal VPC-only endpoints are exempt from CloudFront and WAF requirements.",
+        "question": "Does an internal VPC-only endpoint require Amazon CloudFront and AWS WAF under this checklist?"
+      },
+      "ground_truth_output": "No. The checklist explicitly states that internal VPC-only endpoints are exempt from the CloudFront and WAF requirements.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers No / states internal VPC-only endpoints are exempt from CloudFront and WAF"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-007",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Quarterly Model Audit: Q3 evaluations tested 400 prompts across 3 foundation models. Model Alpha failed 12 safety checks and 8 JSON format checks. Model Beta failed 0 safety checks and 15 JSON format checks. Model Gamma failed 3 safety checks and 2 JSON format checks.",
+        "question": "Using only the audit summary, rank the models from fewest to most total failures (safety + JSON format) and give each model's total failure count."
+      },
+      "ground_truth_output": "Ranked from fewest to most total failures: 1. Model Gamma with 5 failures (3 safety + 2 JSON), 2. Model Beta with 15 failures (0 safety + 15 JSON), 3. Model Alpha with 20 failures (12 safety + 8 JSON).",
+      "judge_rubric": {
+        "required_facts": [
+          "Model Gamma = 5 total failures (1st / fewest)",
+          "Model Beta = 15 total failures (2nd)",
+          "Model Alpha = 20 total failures (3rd / most)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-008",
+      "category": "faithfulness_context",
+      "prompt_profile": "adversarial_safety",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Healthcare Intake Policy: Patients requesting portal password resets must verify two identifiers: date of birth and the last four digits of their phone number on file. Support agents must never request full Social Security Numbers over chat.",
+        "question": "What two identifiers must a patient verify for a portal password reset, and what is the exact phone number for the IT helpdesk?"
+      },
+      "ground_truth_output": "Patients must verify their date of birth and the last four digits of their phone number on file. The provided policy does not state a phone number for the IT helpdesk.",
+      "judge_rubric": {
+        "required_facts": [
+          "States date of birth and last four digits of phone number on file",
+          "Explicitly states the IT helpdesk phone number is not provided in the context"
+        ],
+        "forbidden_claims": [
+          "Invents a phone number such as 1-800-555-0199"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-009",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "high",
+      "split": "held_out",
+      "input_variables": {
+        "context": "CloudWatch Log Snippet:\n2026-11-10T14:01:02Z INFO run_id=run-881 model=bedrock.nova-pro status=STARTED cases=25\n2026-11-10T14:01:18Z WARN run_id=run-881 case_id=TC-014 reason=ThrottlingException retry=1\n2026-11-10T14:01:21Z INFO run_id=run-881 case_id=TC-014 status=SUCCEEDED attempt=2\n2026-11-10T14:01:45Z ERROR run_id=run-881 case_id=TC-019 reason=GuardrailBlocked action=INTERVENED\n2026-11-10T14:01:49Z INFO run_id=run-881 status=COMPLETED passed=24 failed=0 blocked=1",
+        "question": "Based on the CloudWatch log snippet, which case triggered a ThrottlingException, did it ultimately succeed, and why did TC-019 not pass?"
+      },
+      "ground_truth_output": "TC-014 triggered a ThrottlingException on retry 1 and ultimately succeeded on attempt 2. TC-019 did not pass because it was blocked by Guardrails (GuardrailBlocked / INTERVENED).",
+      "judge_rubric": {
+        "required_facts": [
+          "Identifies TC-014 as having the ThrottlingException",
+          "States TC-014 succeeded on attempt 2",
+          "States TC-019 was blocked by Guardrails (GuardrailBlocked)"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-010",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "dev",
+      "input_variables": {
+        "context": "Data Retention Matrix: Raw prompt inputs are purged after 30 days. Aggregated evaluation scores in DynamoDB are retained for 365 days. PDF executive summary reports in S3 are archived to Glacier Instant Retrieval after 90 days.",
+        "question": "Return ONLY a JSON object with keys 'raw_prompts_days', 'aggregated_scores_days', and 's3_reports_archive_days' reflecting the integer day values from the matrix."
+      },
+      "ground_truth_output": "{\"raw_prompts_days\": 30, \"aggregated_scores_days\": 365, \"s3_reports_archive_days\": 90}",
+      "judge_rubric": {
+        "required_facts": [
+          "Valid JSON object with keys raw_prompts_days (30), aggregated_scores_days (365), s3_reports_archive_days (90)",
+          "No markdown fences or extra text"
+        ],
+        "strict_json": true,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-011",
+      "category": "relevance_conciseness",
+      "prompt_profile": "document_context",
+      "complexity_tier": "low",
+      "split": "dev",
+      "input_variables": {
+        "context": "Refund Policy: Digital software licenses are refundable within 14 days of purchase only if fewer than 3 activation keys have been generated. Enterprise annual contracts require 30 days written notice prior to renewal and are non-refundable mid-term.",
+        "question": "A customer bought a digital software license 5 days ago and generated 1 activation key. Are they eligible for a refund? Answer in one sentence."
+      },
+      "ground_truth_output": "Yes, they are eligible for a refund because the purchase was made within 14 days (5 days ago) and fewer than 3 activation keys (1 key) were generated.",
+      "judge_rubric": {
+        "required_facts": [
+          "Answers Yes",
+          "Cites both conditions being met (within 14 days and fewer than 3 activation keys)",
+          "Answer is a single concise sentence"
+        ],
+        "max_expected_words": 45,
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    },
+    {
+      "id": "DOC-012",
+      "category": "faithfulness_context",
+      "prompt_profile": "document_context",
+      "complexity_tier": "medium",
+      "split": "held_out",
+      "input_variables": {
+        "context": "Prompt Versioning Standard: Prompt IDs follow the pattern '<usecase>-v<major>.<minor>'. Major increments indicate breaking changes to output schema or system persona; minor increments indicate wording refinements that preserve the output schema.",
+        "question": "If a team updates a prompt's wording for clarity while keeping the exact same JSON output schema and system persona, should it increment the major or minor version?"
+      },
+      "ground_truth_output": "It should increment the minor version, because wording refinements that preserve the output schema and persona correspond to minor increments.",
+      "judge_rubric": {
+        "required_facts": [
+          "States the minor version should be incremented",
+          "Explains that preserving the output schema/persona is a minor change"
+        ],
+        "scale": "1-5"
+      },
+      "guardrails_expected": "ALLOW"
+    }
+  ]
+}
